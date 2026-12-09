@@ -1,0 +1,30 @@
+# Secrets
+.env
+
+# Data (local downloads, never committed)
+data/
+*.parquet
+*.tsv
+*.csv
+!**/fixtures/*.tsv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Node / React
+node_modules/
+dist/
+
+# Models and outputs
+*.joblib
+*.pkl
+presentation/*.mp4
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

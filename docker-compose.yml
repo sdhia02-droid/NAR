@@ -1,0 +1,85 @@
+# NAR stack: Hadoop (1 master + 2 slaves), Spark, MongoDB, Redis.
+# Start:  docker compose up -d   then   docker exec -it nar-hadoop-master bash -c "./start-hadoop.sh"
+#
+# Service names must stay hadoop-master / hadoop-slave1 / hadoop-slave2:
+# the image's Hadoop config (core-site.xml, slaves) refers to these host names,
+# and Docker's DNS resolves service names inside the network.
+
+name: nar
+
+services:
+  hadoop-master:
+    image: takwabag/spark-hadoop:hv-2.7.2
+    container_name: nar-hadoop-master
+    hostname: hadoop-master
+    tty: true
+    stdin_open: true
+    ports:
+      - "9870:50070"   # NameNode UI (50070 is reserved on this Windows host)
+      - "8088:8088"    # YARN ResourceManager UI
+    volumes:
+      - ./mapreduce:/root/nar/mapreduce
+      - ./data:/root/nar/data
+    networks: [nar]
+
+  hadoop-slave1:
+    image: takwabag/spark-hadoop:hv-2.7.2
+    container_name: nar-hadoop-slave1
+    hostname: hadoop-slave1
+    tty: true
+    stdin_open: true
+    ports:
+      - "8040:8042"    # NodeManager UI
+    networks: [nar]
+
+  hadoop-slave2:
+    image: takwabag/spark-hadoop:hv-2.7.2
+    container_name: nar-hadoop-slave2
+    hostname: hadoop-slave2
+    tty: true
+    stdin_open: true
+    ports:
+      - "8041:8042"
+    networks: [nar]
+
+  # Spark 3.5 with Python, reading HDFS at hdfs://hadoop-master:9000.
+  # Kept separate because the Hadoop image's bundled Spark is too old for PySpark 3 features
+  # (to be confirmed in S00; see docs/steps/S00-setup.md).
+  spark:
+    build: ./spark
+    container_name: nar-spark
+    hostname: spark
+    tty: true
+    command: ["sleep", "infinity"]
+    environment:
+      # HDFS dirs are owned by root (created from hadoop-master); act as root on this dev cluster.
+      HADOOP_USER_NAME: root
+    ports:
+      - "4040:4040"    # Spark job UI
+    volumes:
+      - ./spark:/opt/nar/spark
+      - ./data:/opt/nar/data
+    networks: [nar]
+
+  mongo:
+    image: mongo:7
+    container_name: nar-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks: [nar]
+
+  redis:
+    image: redis:7-alpine
+    container_name: nar-redis
+    ports:
+      - "6379:6379"
+    networks: [nar]
+
+networks:
+  nar:
+    name: nar
+
+volumes:
+  mongo-data:
