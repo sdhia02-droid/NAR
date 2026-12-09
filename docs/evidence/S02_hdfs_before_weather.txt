@@ -1,0 +1,54 @@
+## hdfs dfsadmin -report
+Configured Capacity: 2162202353664 (1.97 TB)
+DFS Used: 4920526 (4.69 MB)
+Live datanodes (2):
+Name: 172.19.0.2:50010 (nar-hadoop-slave2.nar)
+Hostname: hadoop-slave2
+Configured Capacity: 1081101176832 (1006.85 GB)
+DFS Used: 2460263 (2.35 MB)
+Non DFS Used: 63790503321 (59.41 GB)
+Name: 172.19.0.7:50010 (nar-hadoop-slave1.nar)
+Hostname: hadoop-slave1
+Configured Capacity: 1081101176832 (1006.85 GB)
+DFS Used: 2460263 (2.35 MB)
+Non DFS Used: 63790470553 (59.41 GB)
+
+## hdfs dfs -ls -R /nar
+drwxr-xr-x   - root supergroup          0 2026-12-09 13:58 /nar/clean
+drwxr-xr-x   - root supergroup          0 2026-12-09 13:58 /nar/features
+drwxr-xr-x   - root supergroup          0 2026-12-09 13:58 /nar/models
+drwxr-xr-x   - root supergroup          0 2026-12-09 16:39 /nar/outputs
+drwxr-xr-x   - root supergroup          0 2026-12-09 16:39 /nar/raw
+drwxr-xr-x   - root supergroup          0 2026-12-09 16:40 /nar/raw/firms
+-rw-r--r--   2 root supergroup        135 2026-12-09 16:40 /nar/raw/firms/_schema.tsv
+-rw-r--r--   2 root supergroup    2385652 2026-12-09 16:40 /nar/raw/firms/firms_viirs.tsv
+drwxr-xr-x   - root supergroup          0 2026-12-09 16:39 /nar/ref
+drwxr-xr-x   - root supergroup          0 2026-12-09 16:39 /nar/ref/grid
+-rw-r--r--   2 root supergroup         38 2026-12-09 16:39 /nar/ref/grid/_schema.tsv
+-rw-r--r--   2 root supergroup       3588 2026-12-09 16:39 /nar/ref/grid/grid.tsv
+
+## hdfs dfs -du -h /nar
+0      /nar/clean
+0      /nar/features
+0      /nar/models
+0      /nar/outputs
+2.3 M  /nar/raw
+3.5 K  /nar/ref
+
+## hdfs fsck /nar (summary)
+....Status: HEALTHY
+ Total size:	2389413 B
+ Total dirs:	9
+ Total files:	4
+ Total symlinks:		0
+ Total blocks (validated):	4 (avg. block size 597353 B)
+ Minimally replicated blocks:	4 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	2.0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Number of data-nodes:		2
+ Number of racks:		1

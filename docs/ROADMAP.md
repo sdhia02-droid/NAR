@@ -14,8 +14,8 @@ Update this table at the end of every step.
 | ID | Step | Day | Slot | Status | Step doc |
 |---|---|---|---|---|---|
 | S00 | Kickoff & environment | 1 | H0–H1 | ✅ Done | `steps/S00-setup.md` |
-| S01 | Data acquisition | 1 | H1–H2.5 | ⬜ To do | `steps/S01-data.md` |
-| S02 | HDFS data lake | 1 | H2.5–H3.5 | ⬜ To do | `steps/S02-hdfs.md` |
+| S01 | Data acquisition | 1 | H1–H2.5 | 🟦 In progress (FIRMS ✅, weather downloading until ~01:45) | `steps/S01-data.md` |
+| S02 | HDFS data lake | 1 | H2.5–H3.5 | 🟦 In progress (mechanism verified; remaining weather years load after download) | `steps/S02-hdfs.md` |
 | S03 | MapReduce jobs | 1 | H3.5–H6 | ⬜ To do | `steps/S03-mapreduce.md` |
 | S04 | Spark features & labels | 1 | H6–H8 | ⬜ To do | `steps/S04-spark.md` |
 | S05 | Machine learning | 1 | H8–H10 | ⬜ To do | `steps/S05-ml.md` |

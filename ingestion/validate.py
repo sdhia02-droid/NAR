@@ -1,0 +1,153 @@
+"""S01 - Check the downloaded data, write the data catalogue and a quick-look map.
+
+Checks
+  weather: every cell has every hour of every year (8 760 / 8 784), no empty values,
+           physically plausible ranges.
+  firms  : detections per year and per month, no missing month in the fire season.
+Outputs
+  docs/data_catalogue.md       source, licence, period, rows, size, checks
+  presentation/fig_s01_map.png grid by governorate + FIRMS detections (if downloaded)
+
+Run: python ingestion/validate.py
+"""
+import calendar
+import datetime as dt
+import glob
+import os
+import sys
+from collections import Counter, defaultdict
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.patches import Rectangle  # noqa: E402
+import pandas as pd  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from ingestion.config import load_env  # noqa: E402
+
+DATA = os.path.join(ROOT, "data")
+RANGES = {  # plausible physical bounds for north Tunisia
+    "temperature_2m": (-15, 55), "relative_humidity_2m": (0, 100), "dew_point_2m": (-40, 35),
+    "precipitation": (0, 150), "wind_speed_10m": (0, 200), "wind_gusts_10m": (0, 250),
+    "soil_moisture_0_to_7cm": (0, 0.8), "vapour_pressure_deficit": (0, 12),
+}
+
+
+def mb(paths):
+    return sum(os.path.getsize(p) for p in paths) / 1e6
+
+
+def check_weather(grid, years):
+    lines, problems = [], []
+    total_rows, files = 0, []
+    for y in years:
+        expected_h = 8784 if calendar.isleap(y) else 8760
+        fs = sorted(glob.glob(os.path.join(DATA, "raw", "weather", str(y), "c_*.tsv")))
+        files += fs
+        have = {os.path.basename(f)[:-4] for f in fs}
+        missing = [c for c in grid.cell_id if c not in have]
+        bad_len, empties, out_of_range = 0, 0, Counter()
+        for f in fs:
+            df = pd.read_csv(f, sep="\t")
+            total_rows += len(df)
+            bad_len += len(df) != expected_h
+            empties += int(df.isna().sum().sum())
+            for col, (lo, hi) in RANGES.items():
+                out_of_range[col] += int(((df[col] < lo) | (df[col] > hi)).sum())
+        status = "✅" if not missing and not bad_len and not empties else "⚠️"
+        lines.append("| %d | %d / %d | %d | %d | %s |" % (y, len(fs), len(grid), bad_len, empties, status))
+        if missing:
+            problems.append("%d: %d cells not downloaded yet" % (y, len(missing)))
+        for col, n in out_of_range.items():
+            if n:
+                problems.append("%d: %d values of %s outside %s" % (y, n, col, RANGES[col]))
+    return lines, problems, total_rows, files
+
+
+def check_firms(start, end):
+    path = os.path.join(DATA, "raw", "firms", "firms_viirs.tsv")
+    if not os.path.exists(path):
+        return None
+    df = pd.read_csv(path, sep="\t")
+    df["acq_date"] = pd.to_datetime(df["acq_date"])
+    by_year = df.groupby(df.acq_date.dt.year).size()
+    by_src = df.groupby("source").size()
+    months = set(zip(df.acq_date.dt.year, df.acq_date.dt.month))
+    fire_season_gaps = ["%d-%02d" % (y, m) for y in range(start.year, end.year + 1)
+                        for m in range(6, 10) if (y, m) not in months]
+    return df, path, by_year, by_src, fire_season_gaps
+
+
+def draw_map(grid, firms_df, out):
+    fig, ax = plt.subplots(figsize=(9, 6), dpi=150)
+    govs = sorted(grid.governorate.unique())
+    cmap = plt.get_cmap("tab20", len(govs))
+    for i, g in enumerate(govs):
+        sub = grid[grid.governorate == g]
+        for k, (lat, lon) in enumerate(zip(sub.lat, sub.lon)):  # true 0.25 deg cell extent
+            ax.add_patch(Rectangle((lon - 0.125, lat - 0.125), 0.25, 0.25, facecolor=cmap(i), alpha=0.35,
+                                   edgecolor="white", linewidth=0.6, label=g if k == 0 else None))
+    if firms_df is not None:
+        ax.scatter(firms_df.longitude, firms_df.latitude, s=1.5, color="#c0392b", alpha=0.5,
+                   label="FIRMS VIIRS detections")
+    ax.set_xlim(7.9, 11.4), ax.set_ylim(34.8, 37.5)
+    ax.set_xlabel("longitude"), ax.set_ylabel("latitude")
+    ax.set_title("NAR study area: %d land cells (0.25°)" % len(grid))
+    ax.set_aspect(1.2)
+    ax.legend(fontsize=7, loc="upper left", bbox_to_anchor=(1.01, 1), markerscale=0.5, frameon=False)
+    fig.tight_layout()
+    fig.savefig(out)
+
+
+def main():
+    env = load_env()
+    start = dt.date.fromisoformat(env["START_DATE"])
+    end = dt.date.fromisoformat(env["END_DATE"])
+    years = list(range(start.year, end.year + 1))
+    grid = pd.read_csv(os.path.join(DATA, "ref", "grid.tsv"), sep="\t")
+
+    w_lines, w_problems, w_rows, w_files = check_weather(grid, years)
+    firms = check_firms(start, end)
+
+    os.makedirs(os.path.join(ROOT, "presentation"), exist_ok=True)
+    fig_path = os.path.join(ROOT, "presentation", "fig_s01_map.png")
+    draw_map(grid, firms[0] if firms else None, fig_path)
+
+    md = ["# Data catalogue", "",
+          "_Generated by `ingestion/validate.py` on %s._" % dt.datetime.now().strftime("%Y-%m-%d %H:%M"), "",
+          "| Dataset | Source | Licence | Period | Rows | Size | Local path |",
+          "|---|---|---|---|---|---|---|",
+          "| Grid (0.25°, land cells) | geoBoundaries gbOpen TUN ADM1 (2017) | ODbL 1.0 | - | %d | %.1f KB | `data/ref/grid.tsv` |"
+          % (len(grid), 1000 * mb([os.path.join(DATA, "ref", "grid.tsv")])),
+          "| Hourly weather (ERA5, 10 variables) | Open-Meteo archive API, `models=era5` | CC BY 4.0 (Open-Meteo), Copernicus licence (ERA5) | %s → %s | %d | %.0f MB | `data/raw/weather/<year>/<cell>.tsv` |"
+          % (start, end, w_rows, mb(w_files))]
+    if firms:
+        df, path, by_year, by_src, gaps = firms
+        md.append("| Active fires (VIIRS 375 m) | NASA FIRMS area API, S-NPP + NOAA-20 | NASA open data (no restriction, cite FIRMS) | %s → %s | %d | %.1f MB | `data/raw/firms/firms_viirs.tsv` |"
+                  % (df.acq_date.min().date(), df.acq_date.max().date(), len(df), mb([path])))
+    else:
+        md.append("| Active fires (VIIRS 375 m) | NASA FIRMS area API | NASA open data | - | not downloaded yet | - | `data/raw/firms/firms_viirs.tsv` |")
+
+    md += ["", "## Weather completeness", "",
+           "| Year | Cells on disk | Files with wrong hour count | Empty values | Status |",
+           "|---|---|---|---|---|"] + w_lines
+    md += ["", "Expected rows when complete: %d cells × %d hours = %s."
+           % (len(grid), sum(8784 if calendar.isleap(y) else 8760 for y in years),
+              format(len(grid) * sum(8784 if calendar.isleap(y) else 8760 for y in years), ","))]
+    if firms:
+        md += ["", "## FIRMS detections", "", "| Year | Detections |", "|---|---|"]
+        md += ["| %d | %d |" % (y, n) for y, n in by_year.items()]
+        md += ["", "By source: " + ", ".join("%s %d" % (s, n) for s, n in by_src.items()),
+               "", "Fire-season months (June–September) without any detection: " + (", ".join(gaps) or "none ✅")]
+    md += ["", "## Problems found", ""] + (["- " + p for p in w_problems] or ["- none ✅"])
+    md += ["", "Quick-look map: `presentation/fig_s01_map.png`"]
+
+    with open(os.path.join(ROOT, "docs", "data_catalogue.md"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(md) + "\n")
+    print("\n".join(md))
+
+
+if __name__ == "__main__":
+    main()
