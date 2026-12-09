@@ -1,0 +1,24 @@
+7 agents ready in 3.7s (pids 15144, 25048, 10456, 11540, 9148, 5992, 12112)
+all agents stopped in 8.7s, exit codes: all 0
+[verifier] 2022-08-05: OK | 8 high-risk cells, 7 patrolled (0 lent), 1 uncovered | fires 3, covered 1
+[verifier] 2022-08-06: OK | 8 high-risk cells, 8 patrolled (2 lent), 0 uncovered | fires 2, covered 1
+[verifier] 2022-08-07: OK | 9 high-risk cells, 7 patrolled (1 lent), 2 uncovered | fires 0, covered 0
+[verifier] 2022-08-08: OK | 8 high-risk cells, 7 patrolled (1 lent), 1 uncovered | fires 1, covered 0
+[verifier] 2022-08-09: OK | 7 high-risk cells, 7 patrolled (2 lent), 0 uncovered | fires 2, covered 0
+[verifier] 2022-08-10: OK | 7 high-risk cells, 6 patrolled (1 lent), 1 uncovered | fires 1, covered 0
+[verifier] 2022-08-11: OK | 6 high-risk cells, 6 patrolled (0 lent), 0 uncovered | fires 3, covered 0
+[verifier] 2022-08-12: OK | 7 high-risk cells, 7 patrolled (1 lent), 0 uncovered | fires 2, covered 1
+[verifier] 2022-08-13: OK | 7 high-risk cells, 7 patrolled (2 lent), 0 uncovered | fires 5, covered 2
+[verifier] 2022-08-14: OK | 9 high-risk cells, 8 patrolled (0 lent), 1 uncovered | fires 7, covered 3
+
+messages stored in MongoDB: 190
+
+--- degraded-mode check (no forecast stored for 2022-06-01)
+7 agents ready in 4.6s (pids 22764, 17116, 14572, 14784, 21868, 19308, 14264)
+all agents stopped in 8.1s, exit codes: all 0
+[verifier] 2022-06-01: OK | 1 high-risk cells, 1 patrolled (0 lent), 0 uncovered | fires 0, covered 0
+[verifier] 2022-06-02: OK | 0 high-risk cells, 0 patrolled (0 lent), 0 uncovered | fires 0, covered 0
+
+messages stored in MongoDB: 219
+[data_quality] 2022-06-01: 0 of 98 cells have a forecast
+[forecaster] 2022-06-01: data issue, using the climatology fallback

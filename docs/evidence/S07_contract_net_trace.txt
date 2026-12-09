@@ -1,0 +1,16 @@
+conversation cn-2022-08-12-Bizerte: 8 messages
+
+ 1  +    0 ms  region:Bizerte    -> region:Jendouba   CFP      {"type": "patrol_request", "region": "Bizerte", "cells": ["c_3700_0925 (risk 0.14)"], "deadline_s": 3}
+ 2  +    2 ms  region:Jendouba   -> region:Bizerte    PROPOSE  {"type": "offer", "offers": ["P-TABA-1 -> c_3700_0925 (44 km)"]}
+ 3  +    4 ms  region:Bizerte    -> region:Béja       CFP      {"type": "patrol_request", "region": "Bizerte", "cells": ["c_3700_0925 (risk 0.14)"], "deadline_s": 3}
+ 4  +    6 ms  region:Béja       -> region:Bizerte    REJECT   {"type": "refuse", "reason": "no spare unit within 80 km (3/3 busy)"}
+ 5  +    9 ms  region:Bizerte    -> region:El Kef     CFP      {"type": "patrol_request", "region": "Bizerte", "cells": ["c_3700_0925 (risk 0.14)"], "deadline_s": 3}
+ 6  +   11 ms  region:El Kef     -> region:Bizerte    REJECT   {"type": "refuse", "reason": "no spare unit within 80 km (0/3 busy)"}
+ 7  +   21 ms  region:Bizerte    -> region:Jendouba   ACCEPT   {"type": "award", "units": ["P-TABA-1 -> c_3700_0925 (44 km)"]}
+ 8  +   25 ms  region:Jendouba   -> region:Bizerte    INFORM   {"type": "done", "units": ["P-TABA-1"]}
+
+stored decision (decisions collection): region Bizerte, 4 assignments, uncovered none
+   P-SEJN-1 -> c_3700_0950  24 km  own unit
+   P-BIZE-1 -> c_3700_0975  32 km  own unit
+   P-BIZE-2 -> c_3700_1000  32 km  own unit
+   P-TABA-1 -> c_3700_0925  44 km  LENT by Jendouba

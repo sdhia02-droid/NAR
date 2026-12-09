@@ -20,7 +20,7 @@ Update this table at the end of every step.
 | S04 | Spark features & labels | 1 | H6–H8 | 🟦 In progress (verified on 2021; full run after download) | `steps/S04-spark.md` |
 | S05 | Machine learning | 1 | H8–H10 | 🟦 In progress (built on dev split; final run after download) | `steps/S05-ml.md` |
 | S06 | MongoDB serving store | 2 | H0–H0.5 | 🟦 In progress (loaded with dev predictions; reload after final run) | `steps/S06-mongodb.md` |
-| S07 | Multi-agent system | 2 | H0.5–H3.5 | ⬜ To do | `steps/S07-agents.md` |
+| S07 | Multi-agent system | 2 | H0.5–H3.5 | 🟦 Done when met on dev data (rerun on July 2023 after final run) | `steps/S07-agents.md` |
 | S08 | Backtest (summer 2023) | 2 | H3.5–H4.5 | ⬜ To do | `steps/S08-backtest.md` |
 | S09 | API (FastAPI) | 2 | H4.5–H5 | ⬜ To do | `steps/S09-api.md` |
 | S10 | React dashboard | 2 | H5–H7.5 | ⬜ To do | `steps/S10-dashboard.md` |
