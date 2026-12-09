@@ -28,3 +28,6 @@ One line per important choice: what we decided, why, and what we gave up. Add to
 | D22 | 2026-12-09 | Climatology baseline computed on **training years only** | Using 2023–2024 would leak the test answer into the baseline | Fewer years behind each monthly frequency |
 | D23 | 2026-12-09 | **Persistent-source mask** (J3): ~1 km spots active ≥ 10 distinct days in a year are excluded | FIRMS type 0 still contains industrial sites (Radès, …) that "burn" 100+ days a year | A genuine multi-week fire in one pixel would be lost (not observed in the data) |
 | D24 | 2026-12-09 | A **fire day** = at least one kept detection in the cell that UTC day | Simple, reproducible label | Ignores fire size; FRP kept as a column for later |
+| D25 | 2026-12-09 | J4 climatology is **baseline 1, not a feature** | On training years it contains the label itself (target-encoding leak) | `fire_365d` gives the "this cell burns" signal legitimately |
+| D26 | 2026-12-09 | Windows on an **integer day number** (`rangeBetween`), rows need **90 days of history** | A missing day can never shift a window; every window is complete | First 90 days of the data are not modelled (January–March 2020, outside fire season) |
+| D27 | 2026-12-09 | Calendar features (`doy`, `dow`, `is_weekend`) describe the **target day D+1** | They are known in advance; human-caused fires follow the week | - |
