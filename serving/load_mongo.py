@@ -94,8 +94,7 @@ def main():
     env = load_env()
     db = MongoClient(env["MONGO_URI"], serverSelectionTimeoutMS=5000)[env["MONGO_DB"]]
 
-    grid = pd.read_csv(os.path.join(DATA, "ref", "grid.tsv"), sep="\t", header=None,
-                       names=["cell_id", "lat", "lon", "governorate", "land_frac"])
+    grid = pd.read_csv(os.path.join(DATA, "ref", "grid.tsv"), sep="\t")  # local grid has a header; the HDFS copy does not
     cells = [{"_id": r.cell_id, "governorate": r.governorate, "land_frac": float(r.land_frac),
               "lat": float(r.lat), "lon": float(r.lon), "centre": point(r.lon, r.lat), "geometry": square(r.lon, r.lat)}
              for r in grid.itertuples()]

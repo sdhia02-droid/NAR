@@ -27,7 +27,7 @@ def find(parent, i):
 def main():
     f = pd.read_csv(hdfs_get("/nar/clean/fires_daily/part-00000", "clean/fires_daily.tsv"), sep="\t", header=None,
                     names=["cell_id", "date", "n_det", "frp_sum", "frp_max", "n_snpp", "n_noaa20", "n_night"])
-    g = pd.read_csv(hdfs_get("/nar/ref/grid/grid.tsv", "ref/grid.tsv"), sep="\t", header=None,
+    g = pd.read_csv(hdfs_get("/nar/ref/grid/grid.tsv", "staging/grid_hdfs.tsv"), sep="\t", header=None,
                     names=["cell_id", "lat", "lon", "governorate", "land_frac"])
     f = f.merge(g, on="cell_id").assign(date=lambda d: pd.to_datetime(d.date)).sort_values("date").reset_index(drop=True)
     f["dayn"] = (f.date - pd.Timestamp("2020-01-01")).dt.days
