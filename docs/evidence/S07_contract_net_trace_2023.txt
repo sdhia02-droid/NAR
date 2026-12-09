@@ -1,0 +1,21 @@
+S07 on final data: the agents ran every day of summer 2023 (2023-06-01 -> 2023-09-30, 122 days) for each strategy during the S08 backtest; all agents exited with code 0 each time.
+Contract-Nets that lent units (run NAR, summer 2023): 83. Example, the day before the 24-26 July Jendouba fire:
+
+conversation cn-2023-07-24-Beja: 10 messages
+
+ 1  +    0 ms  region:Béja       -> region:Jendouba   CFP      {"type": "patrol_request", "region": "Béja", "cells": ["c_3675_0925 (risk 0.07)"], "deadline_s": 3}
+ 2  +    5 ms  region:Béja       -> region:Bizerte    CFP      {"type": "patrol_request", "region": "Béja", "cells": ["c_3675_0925 (risk 0.07)"], "deadline_s": 3}
+ 3  +    5 ms  region:Jendouba   -> region:Béja       PROPOSE  {"type": "offer", "offers": ["P-JEND-2 -> c_3675_0925 (50 km)"]}
+ 4  +    8 ms  region:Bizerte    -> region:Béja       PROPOSE  {"type": "offer", "offers": ["P-SEJN-1 -> c_3675_0925 (34 km)"]}
+ 5  +   10 ms  region:Béja       -> region:El Kef     CFP      {"type": "patrol_request", "region": "Béja", "cells": ["c_3675_0925 (risk 0.07)"], "deadline_s": 3}
+ 6  +   13 ms  region:El Kef     -> region:Béja       PROPOSE  {"type": "offer", "offers": ["P-LEKE-1 -> c_3675_0925 (79 km)"]}
+ 7  +   18 ms  region:Béja       -> region:Jendouba   REJECT   {"type": "not_selected"}
+ 8  +   23 ms  region:Béja       -> region:Bizerte    ACCEPT   {"type": "award", "units": ["P-SEJN-1 -> c_3675_0925 (34 km)"]}
+ 9  +   26 ms  region:Bizerte    -> region:Béja       INFORM   {"type": "done", "units": ["P-SEJN-1"]}
+10  +   27 ms  region:Béja       -> region:El Kef     REJECT   {"type": "not_selected"}
+
+stored decision (decisions collection): region Béja, 4 assignments, uncovered none
+   P-BÉJA-1 -> c_3675_0900  16 km  own unit
+   P-BÉJA-2 -> c_3650_0925  26 km  own unit
+   P-NEFZ-1 -> c_3700_0900  8 km  own unit
+   P-SEJN-1 -> c_3675_0925  34 km  LENT by Bizerte

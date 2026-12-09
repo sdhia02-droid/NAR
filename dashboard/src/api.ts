@@ -96,6 +96,8 @@ export interface BacktestRow {
   ci95_low: number;
   ci95_high: number;
   mean_km?: number;
+  vs_FIXED?: string; // paired gain in points with its 95 % interval, e.g. "+18.5 [8.4, 28.3]"
+  vs_CLIMATOLOGY?: string;
 }
 
 export interface Backtest {

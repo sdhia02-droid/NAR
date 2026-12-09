@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | ✅ Done (on dev data: summer 2022; summer 2023 after the final run, no code change) |
+| **Status** | ✅ Done: replays summer 2023 (final data); the switch from 2022 needed no code change |
 | **Date & time spent** | 2026-12-09 · planned 2.5h / actual ~3h |
 | **Technologies** | React 19, Vite, TypeScript (strict), Tailwind CSS v4, MapLibre GL 6 (react-map-gl), deck.gl 9, Motion (Framer Motion), Public Sans |
 
@@ -62,6 +62,8 @@ React + Vite gives a fast dev loop and a static build. MapLibre draws the base m
 | Replay runs smoothly | ✅ | 6 replayed days: **0 long tasks** (> 50 ms) on the main thread; frames median 33 ms |
 | Data only through the API | ✅ | Network log: only `127.0.0.1:8000` calls (`/health`, `/season`, `/risk`, `/fires`, `/decisions`, `/messages`, `/backtest`) and `WS /stream` connected |
 | API still correct after the new fields | ✅ | `docs/evidence/S09_api_check.txt`: API CHECK PASS, `/season` 121 days = Mongo, p95 ≤ 120 ms |
+| Summer 2023 after the final reload | ✅ | No code change: opens on **25 July 2023** (13 fires, 5 in high-risk cells, Jendouba ranked 1st with "a brûlé cette semaine · 39 jours sans pluie", plan check 8/8), backtest panel shows 47 / 59 / 65 / 44 %. Screenshot `presentation/fig_s10_dashboard.png` (1440×900) |
+| Backtest sentence follows the test | ✅ | The line under the bars is now built from the paired gains in `/backtest` ("+19 pts face aux bases fixes (écart prouvé), +6 pts face à la climatologie (non prouvé)") instead of a fixed claim written for 2022 |
 | Clean build and types | ✅ | `npm run build` (tsc strict + vite) succeeds; console has no errors |
 | Design checks | ✅ | `impeccable detect`: 0 findings; first viewport: map and play button visible at 1440 and 390 px; independent review: all material fixes resolved |
 
@@ -99,5 +101,5 @@ python -X utf8 agents/launch.py --run TEST --start 2022-08-12 --days 1
 - **What came out:**
 
 ## 10. Slide material
-- **One figure:** `presentation/fig_s10_dashboard_summer2022.png` (dashboard at 1920×1080, 11 Sept 2022)
+- **One figure:** `presentation/fig_s10_dashboard.png` (dashboard at 1440×900, 25 July 2023)
 - **One sentence for the jury:** "Chaque matin, la carte montre les 10 cellules où le feu risque de prendre, explique pourquoi, et les agents y envoient les patrouilles."

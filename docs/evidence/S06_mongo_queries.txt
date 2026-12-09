@@ -1,22 +1,22 @@
-Q1 risk map for 2022-08-12: 98 cells in 3.0 ms | plan FETCH <- IXSCAN(target_date_1_risk_-1)
-   #1  c_3675_0925  Béja       risk 0.251  high  fire that day: 0
-   #2  c_3675_1025  Ben Arous  risk 0.235  high  fire that day: 0
-   #3  c_3700_0950  Bizerte    risk 0.210  high  fire that day: 0
-   #4  c_3700_0975  Bizerte    risk 0.179  high  fire that day: 0
-   #5  c_3700_1000  Bizerte    risk 0.163  high  fire that day: 1
+Q1 risk map for 2023-07-25: 98 cells in 2.7 ms | plan FETCH <- IXSCAN(target_date_1_risk_-1)
+   #1  c_3700_0875  Jendouba   risk 0.765  high  fire that day: 1
+   #2  c_3700_0900  Béja       risk 0.316  high  fire that day: 1
+   #3  c_3700_0925  Bizerte    risk 0.260  high  fire that day: 0
+   #4  c_3700_0950  Bizerte    risk 0.215  high  fire that day: 1
+   #5  c_3700_0975  Bizerte    risk 0.208  high  fire that day: 0
 
-Q2 fire cell-days within 20 km of (36.725, 9.182), 2022-08-09..2022-08-15: 3 in 165.8 ms
-   2022-08-13 c_3675_0925    6.7 km    1 detections  ev_20220811_000
-   2022-08-11 c_3675_0900   16.5 km    1 detections  ev_20220811_000
-   2022-08-14 c_3675_0900   16.5 km    4 detections  ev_20220811_000
-   cross-check with a full scan + haversine: same set (3 found)
+Q2 fire cell-days within 20 km of (36.725, 9.182), 2023-07-22..2023-07-28: 1 in 590.0 ms
+   2023-07-22 c_3675_0900   16.5 km    2 detections  ev_20230721_000
+   cross-check with a full scan + haversine: same set (1 found)
 
-Q3 'high' risk cells within 30 km of each patrol base (9 bases, 66.1 ms):
-   Aïn Draham 1 | Bizerte 0 | Béja 3 | Jendouba 0 | Le Kef 0 | Nefza 3 | Sakiet Sidi Youssef 0 | Sejnane 2 | Tabarka 0
+Q3 'high' risk cells within 30 km of each patrol base (9 bases, 411.2 ms):
+   Aïn Draham 3 | Bizerte 0 | Béja 2 | Jendouba 1 | Le Kef 0 | Nefza 5 | Sakiet Sidi Youssef 0 | Sejnane 3 | Tabarka 3
 
-Q4 last 14 days of c_3675_0925: 14 docs in 13.2 ms: 0.28 0.20 0.26 0.23 0.22 0.22 0.35 0.09 0.51 0.24 0.23 0.17 0.14 0.25
+Q4 last 14 days of c_3700_0875: 14 docs in 146.8 ms: 0.02 0.03 0.02 0.02 0.02 0.02 0.03 0.03 0.27 0.13 0.06 0.06 0.09 0.76
 
-Q5 fire events active on 2022-08-12: 1 in 4.1 ms
-   ev_20220811_000 2022-08-11..2022-08-31  30 cells  FRP 7530 MW  Bizerte
+Q5 fire events active on 2023-07-25: 6 in 3.0 ms
+   ev_20230724_000 2023-07-24..2023-07-26  9 cells  FRP 13218 MW  Jendouba
+   ev_20230725_000 2023-07-25..2023-07-25  1 cells  FRP 2391 MW  Kairouan
+   ev_20230725_001 2023-07-25..2023-07-25  1 cells  FRP 117 MW  Sfax
 
 SAMPLE QUERIES PASS

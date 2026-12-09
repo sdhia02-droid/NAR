@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 🟦 All jobs built, SUCCEEDED on YARN and verified against pandas on 2021; full re-run with 2020–2024 after the weather download (`run_all.sh`) |
+| **Status** | ✅ Done: the 4 jobs SUCCEEDED on 2020–2024 and match pandas (checked on July 2021, then July 2023) |
 | **Date & time spent** | 2026-12-09 · planned 2.5h / actual ~1.5h |
 | **Technologies** | Hadoop MapReduce 2.7.2 on YARN, Hadoop Streaming, Python 3.5 mappers/reducers, pandas (verification) |
 
@@ -31,7 +31,7 @@ Method for each job: test locally inside the container (`cat | map | sort | redu
 |---|---|
 | `/nar/raw/firms` (25 727 detections) | `/nar/ref/persistent_sources` (24 spot-years, 12 spots) |
 | `/nar/raw/firms` + grid + J3 | `/nar/clean/fires_daily`: **3 460 fire cell-days** from 11 926 kept detections |
-| `/nar/raw/weather/year=2021` (858 480 hours) | `/nar/clean/weather_daily`: **35 770 rows = 98 cells × 365 days** |
+| `/nar/raw/weather/year=2020…2024` (4 297 104 hours) | `/nar/clean/weather_daily`: **179 046 rows = 98 cells × 1 827 days** |
 | J1 + J2 | `/nar/clean/climatology`: 1 176 rows = 98 cells × 12 months |
 
 What happened to the 25 727 detections (J2 counters):
@@ -44,18 +44,18 @@ What happened to the 25 727 detections (J2 counters):
 | Criterion | Result | Proof |
 |---|---|---|
 | Jobs SUCCEEDED in YARN | ✅ | `yarn application -list -appStates ALL` → all FINISHED / SUCCEEDED |
-| J1 = pandas on one month | ✅ | July 2021: 3 038 rows, same keys, max diff 0.0005 (display rounding) |
+| J1 = pandas on one month | ✅ | July 2021, then July 2023 on the full run: 3 038 rows, same keys, max diff 0.0005 (display rounding) |
 | J2 = pandas | ✅ | 3 460 rows, max diff 4.5e-13 |
-| J4 = pandas | ✅ | 1 176 rows, max diff 4.5e-06 |
+| J4 = pandas | ✅ | 1 176 rows, max diff 4.9e-06 (climatology from 2020–2022) |
 | Combiner comparison | ✅ | see below; identical output (same md5) |
 
-| J1 on 2021 | Without combiner | With combiner |
-|---|---|---|
-| Records shuffled to reducers | 858 480 | 35 771 (**24× fewer**) |
-| Bytes shuffled | 81.7 MB | 5.4 MB (**15× fewer**) |
-| Wall time | 35 s | 36 s |
+| J1 | 2021 without combiner | 2021 with | 2020–2024 without | 2020–2024 with |
+|---|---|---|---|---|
+| Records shuffled to reducers | 858 480 | 35 771 (**24× fewer**) | 4 297 104 | 179 051 (**24× fewer**) |
+| Bytes shuffled | 81.7 MB | 5.4 MB (**15× fewer**) | 408.7 MB | 27.3 MB (**15× fewer**) |
+| Wall time | 35 s | 36 s | 92 s | **59 s** |
 
-Wall time does not move because, at 64 MB, job start-up dominates; the gain is network traffic, which is the bottleneck at the 40 GB design scale.
+On one year (64 MB) job start-up dominates and the wall time does not move; on five years the saved shuffle already cuts it by a third. Network traffic is the bottleneck at the 40 GB design scale.
 
 Full counters: [`docs/evidence/S03_mapreduce.txt`](../evidence/S03_mapreduce.txt).
 

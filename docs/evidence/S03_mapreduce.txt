@@ -78,3 +78,75 @@ J1  PASS  rows MR=3038 pandas=3038  keys in only one side=0  max |diff|=0.0005 (
     pandas: 12 persistent spots, 24 spot-years
 J2  PASS  rows MR=3460 pandas=3460  keys in only one side=0  max |diff|=4.5e-13 (frp_sum)
 J4  PASS  rows MR=1176 pandas=1176  keys in only one side=0  max |diff|=4.5e-06 (p_fire)
+
+
+==== Full re-run on 2020-2024 (run_all.sh 2020,2021,2022), 2026-12-09 ====
+j3: SUCCEEDED in 29 s -> /nar/ref/persistent_sources
+  26/12/09 19:51:56 INFO mapreduce.Job: Running job: job_1796824687708_0021
+  Map input records=25727
+  Map output records=15673
+  Map output materialized bytes=279485
+  Combine input records=15673
+  Combine output records=9575
+  Reduce shuffle bytes=279485
+  Reduce input records=9575
+  Reduce output records=24
+j2: SUCCEEDED in 33 s -> /nar/clean/fires_daily
+  26/12/09 19:52:28 INFO mapreduce.Job: Running job: job_1796824687708_0022
+  Map input records=25727
+  Map output records=11926
+  Map output materialized bytes=194603
+  Combine input records=11926
+  Combine output records=4334
+  Reduce shuffle bytes=194603
+  Reduce input records=4334
+  Reduce output records=3460
+  NAR_J2
+  detections_in=25727
+  dropped_low_confidence=2617
+  dropped_outside_grid=2845
+  dropped_persistent_source=902
+  dropped_type_2=7367
+  dropped_type_3=70
+  kept=11926
+j1: SUCCEEDED in 59 s -> /nar/clean/weather_daily
+  26/12/09 19:53:03 INFO mapreduce.Job: Running job: job_1796824687708_0023
+  Map input records=4297104
+  Map output records=4297104
+  Map output materialized bytes=27256753
+  Combine input records=4297104
+  Combine output records=179051
+  Reduce shuffle bytes=27256753
+  Reduce input records=179051
+  Reduce output records=179046
+j1_nocombiner: SUCCEEDED in 92 s -> /nar/outputs/weather_daily_nocombiner
+  26/12/09 19:54:04 INFO mapreduce.Job: Running job: job_1796824687708_0024
+  Map input records=4297104
+  Map output records=4297104
+  Map output materialized bytes=408680340
+  Combine input records=0
+  Combine output records=0
+  Reduce shuffle bytes=408680340
+  Reduce input records=4297104
+  Reduce output records=179046
+j4: SUCCEEDED in 31 s -> /nar/clean/climatology
+  26/12/09 19:55:39 INFO mapreduce.Job: Running job: job_1796824687708_0025
+  Map input records=179046
+  Map output records=107408
+  Map output materialized bytes=51797
+  Combine input records=107408
+  Combine output records=2352
+  Reduce shuffle bytes=51797
+  Reduce input records=2352
+  Reduce output records=1176
+32.2 K   /nar/clean/climatology
+141.2 K  /nar/clean/fires_daily
+18.4 M   /nar/clean/weather_daily
+3.5 K  /nar/ref/grid
+470    /nar/ref/persistent_sources
+
+verify_pandas.py --month 2023-07 --train 2020,2021,2022:
+J1  PASS  rows MR=3038 pandas=3038  keys in only one side=0  max |diff|=0.0005 (t_mean)
+    pandas: 12 persistent spots, 24 spot-years
+J2  PASS  rows MR=3460 pandas=3460  keys in only one side=0  max |diff|=4.5e-13 (frp_sum)
+J4  PASS  rows MR=1176 pandas=1176  keys in only one side=0  max |diff|=4.9e-06 (p_fire)

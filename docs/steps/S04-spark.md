@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 🟦 Job built and verified on 2021 (no nulls, leakage test PASS, manual check PASS); full run with 2020–2024 after the weather download |
+| **Status** | ✅ Done: full run on 2020–2024 (climatology from 2020–2022), no nulls, leakage test PASS, manual check PASS |
 | **Date & time spent** | 2026-12-09 · planned 2h / actual ~1.5h |
 | **Technologies** | Spark 3.5.3 (PySpark DataFrames, window functions), Parquet, pandas (checks), matplotlib |
 
@@ -27,15 +27,15 @@ The features are chained transformations (joins with neighbours and normals, rol
 ## 4. Inputs → outputs
 | Inputs | Outputs |
 |---|---|
-| `/nar/clean/weather_daily`, `/nar/clean/fires_daily`, `/nar/ref/grid` | `/nar/features/daily` (Parquet): **26 950 rows** (98 cells × 275 days, 31 Mar–30 Dec 2021), **703 positives (2.6 %)** |
+| `/nar/clean/weather_daily`, `/nar/clean/fires_daily`, `/nar/ref/grid` | `/nar/features/daily` (Parquet): **170 226 rows** (98 cells, 30 Mar 2020 → 30 Dec 2024), **3 412 positives (2.0 %)**; per year 763 · 771 · 826 · 547 · 505 fire-next-day labels (2020 starts after the 90-day warm-up) |
 | | `presentation/fig_s04_seasonality.png`, `fig_s04_top_cells.png`, `fig_s04_drought.png` |
 
 ## 5. Evidence (Done when)
 | Criterion | Result | Proof |
 |---|---|---|
 | No nulls in features | ✅ | `NULLS none` in the job report |
-| No feature uses information after D | ✅ | truncation at 2021-08-15: 13 524 rows up to the cut, **0 features changed**; mutant (tomorrow's t_max) → **FAIL, 98 changes** as expected |
-| Label = fire on D+1 | ✅ | 0 of 26 950 labels differ from the fire table |
+| No feature uses information after D | ✅ | truncation at 2023-07-20: 118 384 rows up to the cut, **0 features changed**; mutant (tomorrow's t_max) → **FAIL, 98 changes** as expected (first check: 2021-08-15 on the 2021 run) |
+| Label = fire on D+1 | ✅ | 0 of 170 226 labels differ from the fire table |
 | Features computed correctly | ✅ | 11 features recomputed in pandas on 300 random rows: all OK |
 
 ## 6. Problems & fixes

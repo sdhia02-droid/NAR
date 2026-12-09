@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Flame, Grid3x3, Radio, Truck } from "lucide-react";
-import type { AgentMessage, Backtest, DayData } from "./api";
+import type { AgentMessage, Backtest, BacktestRow, DayData } from "./api";
 import { feed, longDate, num, pct, place, reasons, type Tone } from "./format";
 import type { Layers } from "./MapView";
 
@@ -57,6 +57,23 @@ interface Props {
   live: AgentMessage[];
   connected: boolean;
   error: string | null;
+}
+
+// Paired gain "+18.5 [8.4, 28.3]" (percentage points, 95 % interval): proven only if the whole interval is above 0.
+function gain(g?: string) {
+  const m = g?.match(/^([+-]?[\d.]+) \[([+-]?[\d.]+), ([+-]?[\d.]+)\]$/);
+  return m ? { pts: Math.round(Number(m[1])), proven: Number(m[2]) > 0 } : null;
+}
+
+// The sentence under the bars says only what the paired test supports (D45).
+function verdict(r: BacktestRow | undefined, subset: "all" | "new_ignitions") {
+  const vsFixed = gain(r?.vs_FIXED);
+  const vsClim = gain(r?.vs_CLIMATOLOGY);
+  if (!r || !vsFixed || !vsClim) return "";
+  const who = subset === "all" ? "NAR" : "Le mode prévention";
+  const part = (x: { pts: number; proven: boolean }, base: string) =>
+    `${x.pts > 0 ? "+" : ""}${x.pts} pts face ${base} (${x.proven ? "écart prouvé" : "non prouvé"})`;
+  return `${who} : ${part(vsFixed, "aux bases fixes")}, ${part(vsClim, "à la climatologie")}.`;
 }
 
 export function Panel({ day, layers, onLayers, backtest, live, connected, error }: Props) {
@@ -179,9 +196,7 @@ export function Panel({ day, layers, onLayers, backtest, live, connected, error 
           })}
         </div>
         <p className="mt-2 text-[0.85rem] text-ink-2">
-          {subset === "all"
-            ? "NAR suit les cellules à risque : meilleur pour intervenir sur les feux en cours."
-            : "Pour prévenir les nouveaux feux, le mode prévention couvre le plus, mais l'écart n'est pas prouvé."}
+          {verdict(rows.find((x) => x.strategy === (subset === "all" ? "NAR" : "PREVENT3")), subset)}
         </p>
       </Section>
 

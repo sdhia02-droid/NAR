@@ -2,7 +2,7 @@
 pushes the agents' messages live.
 
 Needs the API running on --base (default http://127.0.0.1:8000).
-Run: python -X utf8 api/check_api.py --day 2022-08-12
+Run: python -X utf8 api/check_api.py --day 2023-07-25
 """
 import argparse
 import asyncio
@@ -28,16 +28,19 @@ BUDGET_MS = 300
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://127.0.0.1:8000")
-    ap.add_argument("--day", default="2022-08-12")
+    ap.add_argument("--day", default="2023-07-25")
     ap.add_argument("--n", type=int, default=50, help="timed requests per endpoint (pass = p95 < 300 ms)")
     a = ap.parse_args()
     _, db = connect()
     d = a.day
+    y = d[:4]
+    s0, s1 = y + "-06-02", y + "-09-30"  # the replayed summer of that year (first forecast day = June 2)
+    h0 = (to_date(d) - timedelta(days=11)).date().isoformat()
     n_units = db.resources.count_documents({})
     n_msgs = db.agent_messages.count_documents({"run": "NAR", "sim_date": to_date(d)})
     n_fires_day = db.fire_days.count_documents({"date": to_date(d)})
-    season_fires = db.risk_daily.count_documents({"target_date": {"$gte": to_date("2022-06-02"),
-                                                                  "$lte": to_date("2022-09-30")}, "observed_fire": 1})
+    season_fires = db.risk_daily.count_documents({"target_date": {"$gte": to_date(s0),
+                                                                  "$lte": to_date(s1)}, "observed_fire": 1})
     lo = to_date(d) - timedelta(days=3)
     near_expected = {(f["cell_id"], f["date"].date().isoformat())
                      for f in db.fire_days.find({"date": {"$gte": lo, "$lte": to_date(d)}})
@@ -50,9 +53,9 @@ def main():
             j["features"][k]["properties"]["risk"] >= j["features"][k + 1]["properties"]["risk"] for k in range(97)),
          "98 cells, sorted by risk"),
         ("/risk/dates", lambda j: j["first"] <= d <= j["last"], "day inside the range"),
-        ("/season?start=2022-06-02&end=2022-09-30", lambda j: len(j["days"]) == 121 and sum(x["fires"] for x in j["days"])
+        ("/season?start=%s&end=%s" % (s0, s1), lambda j: len(j["days"]) == 121 and sum(x["fires"] for x in j["days"])
          == season_fires and all(x["fires_in_high"] <= x["fires"] for x in j["days"]), "121 days, fires = Mongo"),
-        ("/cells/c_3675_0925/history?start=2022-08-01&end=" + d, lambda j: len(j["history"]) == 12, "12 days"),
+        ("/cells/c_3675_0925/history?start=%s&end=%s" % (h0, d), lambda j: len(j["history"]) == 12, "12 days"),
         ("/fires?date=" + d, lambda j: j["n"] == n_fires_day, "%d fire cell-days (as in Mongo)" % n_fires_day),
         ("/fires?date=%s&days_before=3&lat=36.725&lon=9.182&km=20" % d,
          lambda j: {(f["properties"]["cell_id"], f["properties"]["date"]) for f in j["features"]} == near_expected,

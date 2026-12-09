@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 🟦 Loaded and queried with the dev predictions (Jun–Dec 2022), sample queries PASS; reload with the final predictions (summer 2023 + 2024) after the final S05 run |
+| **Status** | ✅ Done: reloaded with the final predictions (2 Jun 2023 → 31 Dec 2024, 56 742 risk docs), sample queries PASS |
 | **Date & time spent** | 2026-12-09 · planned 0.5h / actual ~0.75h |
 | **Technologies** | MongoDB 7 (container `nar-mongo`), pymongo 4.20, GeoJSON + `2dsphere` indexes, JSON-schema validators |
 
@@ -16,7 +16,7 @@ Put what the agents, the API and the dashboard need in a store that answers thei
 ## 3. What we did
 1. [`serving/load_mongo.py`](../../serving/load_mongo.py) builds 8 collections and their indexes (idempotent):
 
-| Collection | One document = | Indexes | Docs (dev) |
+| Collection | One document = | Indexes | Docs (dev load) |
 |---|---|---|---|
 | `cells` | a grid cell: centre point + square polygon | 2dsphere, governorate | 98 |
 | `risk_daily` | cell × target day: risk, rank of the day, class, all model scores, observed fire | (target_date, risk), (cell_id, target_date) unique, date, 2dsphere | 20 874 |
@@ -33,15 +33,15 @@ Put what the agents, the API and the dashboard need in a store that answers thei
 ## 4. Inputs → outputs
 | Inputs | Outputs |
 |---|---|
-| `data/outputs/predictions_dev.parquet`, `fire_events.csv`, `data/clean/fires_daily.tsv`, `data/ref/grid.tsv`, `data/models/lightgbm_dev.json`, `serving/resources.json` | database `nar` on `nar-mongo` (8 collections, 27 indexes including the 8 default `_id` ones) |
+| `data/outputs/predictions_final.parquet`, `fire_events.csv`, `data/clean/fires_daily.tsv`, `data/ref/grid.tsv`, `data/models/lightgbm_final.json`, `serving/resources.json` | database `nar` on `nar-mongo` (8 collections, 27 indexes including the 8 default `_id` ones) |
 
 ## 5. Evidence (Done when)
-Full output: [`docs/evidence/S06_mongo_queries.txt`](../evidence/S06_mongo_queries.txt). Day 2022-08-12, point = Béja patrol base.
+Full output: [`docs/evidence/S06_mongo_queries.txt`](../evidence/S06_mongo_queries.txt). Day **2023-07-25** (Jendouba fire), point = Béja patrol base. Final load: cells 98 · risk_daily 56 742 · fire_events 1 375 · fire_days 3 460 · resources 13 · models 2 (dev and final; `final` active). The first check was on 2022-08-12 with the dev predictions.
 
 | Criterion | Result | Proof |
 |---|---|---|
-| Risk map of one day | ✅ 98 cells in **3 ms**, plan `IXSCAN(target_date_1_risk_-1)` (index, no collection scan) | Q1 |
-| Fires within 20 km of a point | ✅ 3 fire cell-days (6.7 and 16.5 km) in 4 ms warm (166 ms on the first call) | Q2 |
+| Risk map of one day | ✅ 98 cells in **2.7 ms**, plan `IXSCAN(target_date_1_risk_-1)` (index, no collection scan) | Q1 |
+| Fires within 20 km of a point | ✅ 1 fire cell-day (16.5 km) over 22–28 Jul 2023; 590 ms on the first call of a fresh process, about 10 ms warm through the API (S09) | Q2 |
 | Geo query is correct | ✅ same set as a full scan with the haversine formula in Python | Q2 cross-check |
 | Every fire cell-day belongs to one event | ✅ 0 unmatched | loader assert |
 | Agent collections reject bad messages | ✅ inserting a malformed message raises `WriteError` | JSON-schema validator in `load_mongo.py` |

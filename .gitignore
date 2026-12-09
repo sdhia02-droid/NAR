@@ -17,6 +17,7 @@ __pycache__/
 # Node / React
 node_modules/
 dist/
+*.tsbuildinfo
 
 # Models and outputs
 *.joblib

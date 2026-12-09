@@ -1,0 +1,17 @@
+﻿S11 - start.ps1 from cold, 3 runs in a row (2026-12-09): each 'stop.ps1' then 'start.ps1', 68 s / 75 s / 71 s, SMOKE TEST PASS x3.
+Last run output (services already up):
+
+  MongoDB ready
+  Redis ready
+  HDFS (out of safe mode) ready
+  API ready
+  Dashboard ready
+3/3 Smoke test
+NAR smoke test  (API http://127.0.0.1:8000, dashboard http://127.0.0.1:5173)
+OK   Docker containers                  all 6 running                                                  182 ms
+OK   HDFS                               features, clean weather and models present                    5464 ms
+OK   MongoDB (final data)               98 cells=True, risk from 2023-06-02, NAR plans on 2023-07-25=4/4, backtest True, model lightgbm_final    45 ms
+OK   Redis                              PING answered                                                   20 ms
+OK   API                                6 endpoints OK, backtest shown = summer2023                    289 ms
+OK   Dashboard                          page served (200)                                               35 ms
+SMOKE TEST PASS

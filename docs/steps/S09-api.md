@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 🟦 Done on dev data: every endpoint answers in under 300 ms (95th percentile, in practice 5–19 ms), and live agent messages arrive on the WebSocket. Runs on development data for now; the data is reloaded after the final run |
+| **Status** | ✅ Done on the final data: every endpoint answers in under 300 ms (95th percentile, in practice 5–59 ms), and live agent messages arrive on the WebSocket |
 | **Date & time spent** | 2026-12-09 · planned 0.5h / actual ~0.75h |
 | **Technologies** | FastAPI 0.166, uvicorn, pymongo, redis-py (asyncio), WebSocket, GeoJSON, OpenAPI (Swagger docs) |
 
@@ -40,14 +40,14 @@ One door between the stores (MongoDB, Redis) and the dashboard. The React app (S
 | Mongo `cells`, `risk_daily`, `fire_days`, `fire_events`, `resources`, `decisions`, `agent_messages`, `models`, `backtest_results`; Redis `nar:all` | JSON / GeoJSON over HTTP on port 8000; WebSocket messages |
 
 ## 5. Evidence (Done when)
-Full output: [`docs/evidence/S09_api_check.txt`](../evidence/S09_api_check.txt) (day 2022-08-12, 50 calls per endpoint after one warm-up).
+Full output: [`docs/evidence/S09_api_check.txt`](../evidence/S09_api_check.txt) (day **2023-07-25**, final data, 50 calls per endpoint after one warm-up). `check_api.py` now derives the summer and the history window from `--day`, so the same check runs on any year. First run: 2022-08-12 on the dev data.
 
 | Check | Result |
 |---|---|
-| 11 endpoints, 95th percentile < 300 ms | ✅ medians 4–11 ms, worst p95 19 ms (`/health`) |
+| 11 endpoints, 95th percentile < 300 ms | ✅ medians 5–32 ms, worst p95 59 ms (`/season`, 121 days aggregated) |
 | Answers match the store | ✅ 98 cells sorted by risk; fires and messages = Mongo counts; near-fires = haversine scan; 13 units, 4 region plans; FIXED all at base |
 | Bad input rejected | ✅ unknown day/cell → 404, bad strategy / only `lat` → 422 |
-| `WS /stream` live | ✅ 26 messages pushed during a 1-day agent run = 26 stored in Mongo |
+| `WS /stream` live | ✅ 18 messages pushed during a 1-day agent run = 18 stored in Mongo |
 | Docs page | ✅ `http://localhost:8000/docs` lists all endpoints |
 
 ## 6. What it means (say it to the jury)

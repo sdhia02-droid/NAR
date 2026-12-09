@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 🟦 Done when met on **summer 2022** (development data): results table for the 3 strategies + 2 prevention variants. Final verdict on **summer 2023**, with the test plan fixed in advance (D45) |
+| **Status** | ✅ Done: final test on **summer 2023** run exactly as fixed in advance (D45). **The D45 success rule is not met**: NAR beats fixed bases (proven) but not agents guided by climatology (not proven), and prevention does not beat the baselines |
 | **Date & time spent** | 2026-12-09 · planned 1h / actual ~1.5h |
 | **Technologies** | the S07 agents (121 days replayed per strategy), MongoDB `$geoNear` + 2dsphere, pandas, bootstrap confidence intervals |
 
@@ -31,9 +31,28 @@ Prove the *decisions* are better, not only the predictions: with the same 13 pat
 ## 4. Inputs → outputs
 | Inputs | Outputs |
 |---|---|
-| Mongo `risk_daily` (dev predictions), `resources`, `cells`, `fire_days`; climatology | `decisions` (4 runs × 121 days × 4 regions), `patrol_positions` (5 × 121 × 13 = 7 865 docs), `data/outputs/s08_results_summer2022_variants.csv`, `s08_fire_distances_…csv`, `presentation/fig_s08_*_summer2022_variants.png` |
+| Mongo `risk_daily` (final predictions), `resources`, `cells`, `fire_days`; climatology | `decisions` (CLIMATOLOGY, NAR, PREVENT3 × 122 days × 4 regions), `patrol_positions`, `backtest_results` (label `summer2023`), `data/outputs/s08_results_summer2023.csv`, `presentation/fig_s08_coverage_summer2023.png`, `fig_s08_distance_summer2023.png` |
+| (dev run) Mongo `risk_daily` (dev predictions) | label `summer2022_variants`, `presentation/fig_s08_*_summer2022_variants.png` |
 
 ## 5. Evidence (Done when)
+### Final test: summer 2023 (plan D45, fixed before looking)
+Full output: [`docs/evidence/S08_backtest_summer2023.txt`](../evidence/S08_backtest_summer2023.txt). Period 1 June – 30 Sept 2023 (122 days); **135 fire cell-days** in the 4 regions, of which **67 new ignitions**. Strategies and rule exactly as written in D45: NAR judged on all fires (response), PREVENT3 on new ignitions (prevention); success = 95 % interval of the paired gain above 0 against **both** baselines.
+
+| Strategy | All fires ≤ 20 km [95 %] | Mean distance | New ignitions ≤ 20 km [95 %] |
+|---|---|---|---|
+| A Fixed at bases | 46.7 % [40.1, 53.9] | 20.8 km | 49.3 % [38.1, 60.9] |
+| B Agents + climatology | 59.3 % [52.1, 66.4] | 11.7 km | 53.7 % [43.2, 64.4] |
+| **C NAR** | **65.2 %** [57.0, 72.8] | **10.8 km** | 44.8 % [34.4, 56.2] |
+| NAR prevention, 3 days | 44.4 % [36.4, 52.3] | 15.9 km | 53.7 % [42.6, 65.2] |
+
+| D45 test (paired gain, points [95 %]) | vs A Fixed | vs B Climatology | Verdict |
+|---|---|---|---|
+| NAR, all fires (response) | **+18.5 [8.4, 28.3]** ✅ | +5.9 [−2.7, 14.7] ❌ | **not met**: proven only against fixed bases |
+| Prevention 3 days, new ignitions | +4.5 [−8.5, 16.9] ❌ | +0.0 [−12.7, 12.5] ❌ | **not met** |
+
+Coverage by month (all fires, NAR vs fixed): June 16.7 vs 16.7 % (few fires, risk still low), July 60.7 vs 53.6 %, August 71.4 vs 47.6 %, September 67.8 vs 45.8 %. Checks: `$geoNear` = haversine (max 0.063 km on 200 fires), Verifier OK every day, all agents exit 0.
+
+### Development run: summer 2022 (used to design the strategies)
 Full output: [`docs/evidence/S08_backtest_summer2022_variants.txt`](../evidence/S08_backtest_summer2022_variants.txt). Period 2 June – 30 Sept 2022 (121 days); **314 fire cell-days** in the 4 regions, of which **99 new ignitions**.
 
 | Strategy | All fires ≤ 20 km [95 %] | Mean distance | New ignitions ≤ 20 km [95 %] |
@@ -64,6 +83,12 @@ Paired differences (same fires, points):
 - Leaving active fires to the fire-fighters and patrolling the riskiest cells *not* burning (prevention, 3 days) gives the best coverage of **new ignitions** (57 % vs 49–52 %), but with 99 new fires in one summer the gain is **not proven** (intervals include 0).
 - So NAR should offer **two modes**. The final test on summer 2023 says whether each mode beats the baselines on its own question.
 
+**What summer 2023 says (final):**
+- Response holds against **fixed bases**: +19 points, interval well above 0. Moving patrols with the forecast is clearly worth it.
+- Against agents that use only the **historical fire map**, NAR's edge shrinks from +7.0 (2022, significant) to +5.9 (2023, interval −2.7 to +14.7). With 135 fires instead of 314 the interval is twice as wide; the point estimate barely moved, the proof did. **We do not claim it.**
+- **Prevention** fails its own test: on 67 new ignitions it ties climatology. The 2022 hint (+8.1, not significant either) did not replicate.
+- Lesson for the jury: the model's forecast advantage (S05, 933 test fires, proven) does not automatically become a patrol advantage that one summer can prove. Several summers, or a measure closer to the real decision, are needed.
+
 ## 7. Problems & fixes
 | Problem | Cause | Fix |
 |---|---|---|
@@ -92,5 +117,5 @@ python -X utf8 backtest\run_backtest.py --start 2023-06-01 --end 2023-09-30 --la
 - **What came out:**
 
 ## 11. Slide material
-- **One figure:** `presentation/fig_s08_coverage_summer2022_variants.png` (two panels: response / prevention).
-- **One sentence for the jury:** "With the same 13 patrols, NAR puts a unit within 20 km of 65 % of the fires instead of 44 % with fixed bases. Preventing new fires is a different job: a second mode that ignores active fires covers the most new ignitions, and summer 2023 is kept aside to confirm it."
+- **One figure:** `presentation/fig_s08_coverage_summer2023.png` (two panels: response / prevention).
+- **One sentence for the jury:** "On summer 2023, with the same 13 patrols, NAR puts a unit within 20 km of 65 % of the fires instead of 47 % with fixed bases; its edge over agents guided by the historical fire map is not proven, and we fixed that rule before looking."

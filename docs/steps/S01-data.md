@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 🟦 In progress: weather downloading (rate-limited), FIRMS done |
+| **Status** | ✅ Done: weather 2020–2024 complete (98/98 cells, every hour), FIRMS done |
 | **Date & time spent** | 2026-12-09 · planned 1.5h / actual: ~1h of work + unattended overnight download |
 | **Technologies** | Python (requests, pandas, matplotlib), Open-Meteo archive API (ERA5), NASA FIRMS area API, geoBoundaries |
 
@@ -23,13 +23,13 @@ Plain Python scripts calling public APIs are enough here: the volume is small (~
 | Inputs | Outputs |
 |---|---|
 | geoBoundaries TUN ADM1 | `data/ref/grid.tsv` (98 rows) |
-| Open-Meteo archive API | `data/raw/weather/<year>/<cell>.tsv` (TODO rows, TODO MB) |
+| Open-Meteo archive API | `data/raw/weather/<year>/<cell>.tsv`: 490 files (98 cells × 5 years), **4 297 104 hourly rows**, 319 MB |
 | FIRMS area API | `data/raw/firms/firms_viirs.tsv`: **25 727 detections** (S-NPP 12 610, NOAA-20 13 117), 2.6 MB |
 
 ## 5. Evidence (Done when)
 | Criterion | Result | Proof |
 |---|---|---|
-| Row counts = cells × hours | TODO | `docs/data_catalogue.md` |
+| Row counts = cells × hours | ✅ | 98 cells × 43 848 hours = 4 297 104 rows; every cell-year has 8 760 or 8 784 rows, 0 empty values (`docs/data_catalogue.md`) |
 | No missing fire-season month | ✅ | every June–September 2020–2024 has detections; 2020: 6 795 · 2021: 7 220 · 2022: 5 312 · 2023: 3 815 · 2024: 2 585 |
 | Sample checked on a map | ✅ | `presentation/fig_s01_map.png`: detections cluster in the Kroumirie/Mogods forests (Jendouba, Béja, Bizerte); 198 detections on 22–26 Jul 2023, the week of the big north-west fires |
 
@@ -39,6 +39,7 @@ Plain Python scripts calling public APIs are enough here: the volume is small (~
 | Weather can't be downloaded in one go | Open-Meteo free tier: 10 000 calls/day, and 1 cell-year counts as ~26 calls → ~12 700 calls needed | Paced background download that sleeps until the limit resets; runs overnight |
 | 29 % of detections are not wildfires | FIRMS `type` 2 = static industrial source, 3 = offshore | Filter `type = 0` in the S03 MapReduce job (D18) |
 | Many detections fall in Algeria | The bounding box crosses the border | Outside our cells, so dropped by the join; could feed a cross-border "fire nearby" feature |
+| `validate.py` read the first cell as a header | `fire_events.py` downloaded the headerless HDFS copy of the grid over `data/ref/grid.tsv`, so the local grid lost its header and `load_hdfs.py` then skipped cell `c_3500_0825` for 2020, 2023 and 2024 | Restored the header; the HDFS copy now goes to `data/staging/`, and every reader of the local grid uses its header (found by the S03 per-year row count) |
 | `ModuleNotFoundError: numpy` | `python -I` hides user-installed packages | `-I` only for scripts that read untrusted downloads from their own folder; our scripts live in `ingestion/` |
 
 ## 7. Decisions taken

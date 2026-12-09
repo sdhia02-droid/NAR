@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 🟦 Done when met: 10 simulated days without intervention, one reallocation traced message by message (on dev predictions, Aug 2022). Rerun on July 2023 after the final S05 run |
+| **Status** | ✅ Done: Done when met on Aug 2022 (dev), then rerun on the final predictions: 122 days of summer 2023 without intervention, 83 Contract-Nets |
 | **Date & time spent** | 2026-12-09 · planned 3h / actual ~1.5h |
 | **Technologies** | Redis 7 Streams + consumer groups (redis-py 8.2), MongoDB (audit trail, decisions), Python processes, FIPA-ACL-style messages, Contract-Net protocol |
 
@@ -88,6 +88,12 @@ Full output: [`docs/evidence/S07_agents_run.txt`](../evidence/S07_agents_run.txt
 | Deterministic | ✅ two full runs gave identical reports | rerun |
 
 Messages over the 12 days: 141 inform, 27 cfp, 20 reject, 12 propose, 12 request, 7 accept.
+
+**Rerun on the final predictions (summer 2023)**, through the S08 backtest: the agents ran 1 June → 30 September 2023
+(122 days) once per strategy, every process exiting with code 0. Run NAR: **83 Contract-Nets** lent units, mostly
+between Bizerte and Béja. Example the day the Jendouba fire started, `cn-2023-07-24-Beja`: Béja calls for one
+cell, three regions bid (34, 50 and 79 km), the nearest (P-SEJN-1 from Bizerte) is awarded in 23 ms
+([`docs/evidence/S07_contract_net_trace_2023.txt`](../evidence/S07_contract_net_trace_2023.txt)).
 
 ## 6. Problems & fixes
 | Problem | Cause | Fix |

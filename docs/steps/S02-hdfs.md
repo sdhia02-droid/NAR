@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 🟦 Mechanism done and verified; 2020, 2022–2024 weather to load once the download finishes (`python -X utf8 ingestion\load_hdfs.py`) |
+| **Status** | ✅ Done: grid, FIRMS and the 5 weather years in HDFS, replication 2, HEALTHY |
 | **Date & time spent** | 2026-12-09 · planned 1h / actual ~45 min |
 | **Technologies** | HDFS (Hadoop 2.7.2, 1 NameNode + 2 DataNodes), Python loader |
 
@@ -33,8 +33,8 @@ HDFS splits files into 128 MB blocks and copies each block to several machines, 
 ## 5. Evidence (Done when)
 | Criterion | Result | Proof |
 |---|---|---|
-| Every raw file in HDFS | 🟦 grid, FIRMS, weather 2021 ✅; other years pending download | `hdfs dfs -ls -R /nar` |
-| Replication = 2 | ✅ | `hdfs fsck /nar` → Average block replication 2.0, Under-replicated 0, HEALTHY |
+| Every raw file in HDFS | ✅ | grid, FIRMS and `year=2020` … `year=2024`: 98 distinct cells each, 860 832 rows in 2020 and 2024, 858 480 in 2021–2023 (`hdfs dfs -cat \| cut -f1 \| sort -u`); `/nar/raw` = 304.7 MB |
+| Replication = 2 | ✅ | `hdfs fsck /nar` → 187 files, Average block replication 2.0, Under-replicated 0, Corrupt 0, HEALTHY |
 | Blocks on both DataNodes | ✅ | `fsck -locations` → every block on 172.19.0.2 and 172.19.0.7 |
 | Readable from the master | ✅ | `hdfs dfs -cat … \| wc -l` = 25 727 (FIRMS), 858 480 (weather 2021, 98 distinct cells) |
 | Re-run is safe | ✅ | second run prints `skip (already in HDFS)` |
@@ -46,6 +46,7 @@ Full command output: [`docs/evidence/S02_hdfs_before_weather.txt`](../evidence/S
 |---|---|---|
 | Spark output had replication 3 | Spark's bundled HDFS client defaults to 3, the cluster has 2 DataNodes | `spark.hadoop.dfs.replication 2` in `spark-defaults.conf` |
 | 490 files of 650 KB | One download request per cell-year | Merge per year before upload (small-files problem) |
+| Weather 2020, 2023, 2024 first loaded with 97 cells | The local grid had lost its header line (see S01), so the loader's `next(f)` skipped the first cell | Header restored, the 3 years deleted and reloaded: 98 cells each |
 | Browser pane too narrow for a UI screenshot | - | Text evidence from `dfsadmin`/`fsck`; take the UI screenshot manually for the slides |
 
 ## 7. Decisions taken

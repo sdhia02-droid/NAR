@@ -14,19 +14,19 @@ Update this table at the end of every step.
 | ID | Step | Day | Slot | Status | Step doc |
 |---|---|---|---|---|---|
 | S00 | Kickoff & environment | 1 | H0–H1 | ✅ Done | `steps/S00-setup.md` |
-| S01 | Data acquisition | 1 | H1–H2.5 | 🟦 In progress (FIRMS ✅, weather downloading until ~01:45) | `steps/S01-data.md` |
-| S02 | HDFS data lake | 1 | H2.5–H3.5 | 🟦 In progress (mechanism verified; remaining weather years load after download) | `steps/S02-hdfs.md` |
-| S03 | MapReduce jobs | 1 | H3.5–H6 | 🟦 In progress (4 jobs verified on 2021; full re-run after download) | `steps/S03-mapreduce.md` |
-| S04 | Spark features & labels | 1 | H6–H8 | 🟦 In progress (verified on 2021; full run after download) | `steps/S04-spark.md` |
-| S05 | Machine learning | 1 | H8–H10 | 🟦 In progress (built on dev split; final run after download) | `steps/S05-ml.md` |
-| S06 | MongoDB serving store | 2 | H0–H0.5 | 🟦 In progress (loaded with dev predictions + drivers; reload after final run) | `steps/S06-mongodb.md` |
-| S07 | Multi-agent system | 2 | H0.5–H3.5 | 🟦 Done when met on dev data (rerun on July 2023 after final run) | `steps/S07-agents.md` |
-| S08 | Backtest (summer 2023) | 2 | H3.5–H4.5 | 🟦 Table done on summer 2022 (2023 after final run) | `steps/S08-backtest.md` |
-| S09 | API (FastAPI) | 2 | H4.5–H5 | 🟦 Done on dev data (reload after final run) | `steps/S09-api.md` |
-| S10 | React dashboard | 2 | H5–H7.5 | 🟦 Done on dev data (summer 2022; 2023 after final run) | `steps/S10-dashboard.md` |
+| S01 | Data acquisition | 1 | H1–H2.5 | ✅ Done (2020–2024: 98 cells × every hour, 25 727 FIRMS detections) | `steps/S01-data.md` |
+| S02 | HDFS data lake | 1 | H2.5–H3.5 | ✅ Done (5 weather years, replication 2, HEALTHY) | `steps/S02-hdfs.md` |
+| S03 | MapReduce jobs | 1 | H3.5–H6 | ✅ Done (4 jobs on 2020–2024, = pandas) | `steps/S03-mapreduce.md` |
+| S04 | Spark features & labels | 1 | H6–H8 | ✅ Done (170 226 rows, leakage test PASS) | `steps/S04-spark.md` |
+| S05 | Machine learning | 1 | H8–H10 | ✅ Done (final test Jun 2023 → Dec 2024: recall@10 % 41.8 % vs 35.3 %) | `steps/S05-ml.md` |
+| S06 | MongoDB serving store | 2 | H0–H0.5 | ✅ Done (final predictions + drivers loaded) | `steps/S06-mongodb.md` |
+| S07 | Multi-agent system | 2 | H0.5–H3.5 | ✅ Done (Aug 2022 + 122 days of summer 2023, 83 Contract-Nets) | `steps/S07-agents.md` |
+| S08 | Backtest (summer 2023) | 2 | H3.5–H4.5 | ✅ Done: **D45 rule not met** (+19 pts vs fixed bases proven; vs climatology not proven) | `steps/S08-backtest.md` |
+| S09 | API (FastAPI) | 2 | H4.5–H5 | ✅ Done (final data, p95 ≤ 59 ms) | `steps/S09-api.md` |
+| S10 | React dashboard | 2 | H5–H7.5 | ✅ Done (replays summer 2023) | `steps/S10-dashboard.md` |
 | 🔒 | **Feature freeze** | 2 | **H7.5** | | Only fixes after this point |
-| S11 | Integration & hardening | 2 | H7.5–H8.5 | ⬜ To do | `steps/S11-integration.md` |
-| S12 | Presentation | 2 | H8.5–H10 | ⬜ To do | `steps/S12-presentation.md` |
+| S11 | Integration & hardening | 2 | H7.5–H8.5 | ✅ Done (one-command start, 3 cold starts PASS, backup video) | `steps/S11-integration.md` |
+| S12 | Presentation | 2 | H8.5–H10 | 🟦 Material ready (deck, notes, demo script, jury Q&A); rehearsals to do | `steps/S12-presentation.md` |
 
 Status legend: ⬜ To do · 🟦 In progress · ✅ Done · ⚠️ Done with a fallback · ❌ Dropped
 

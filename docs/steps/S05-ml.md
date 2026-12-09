@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 🟦 Pipeline built and checked on the provisional **dev split** (Done when: PASS); final run on the D07 split after the 2023–2024 weather download |
+| **Status** | ✅ Done: final split (train 2020–2022, test Jun 2023 → Dec 2024), Done when PASS |
 | **Date & time spent** | 2026-12-09 · planned 2h / actual ~1.5h |
 | **Technologies** | scikit-learn 1.9 (logistic regression, Random Forest), LightGBM 4.7, pandas/pyarrow, HDFS (models and predictions stored back) |
 
@@ -25,13 +25,27 @@ A model that ranks the cells by their risk of burning tomorrow, clearly better t
 ## 4. Inputs → outputs
 | Inputs | Outputs |
 |---|---|
-| `/nar/features/daily` (S04), `/nar/clean/climatology` (J4), `/nar/clean/fires_daily` (J2) | `/nar/models/lightgbm_dev.txt` + `.json` (features, split, params, metrics, versions) |
-| Dev split: train 2021 (27 048 rows, 704 fires) · valid Jan–May 2022 (14 798, 71) · test Jun–Dec 2022 (20 874, 754) | `/nar/outputs/predictions/predictions_dev.parquet` (every test cell-day, all scores) |
+| `/nar/features/daily` (S04), `/nar/clean/climatology` (J4), `/nar/clean/fires_daily` (J2) | `/nar/models/lightgbm_final.txt` + `.json` (features, split, params, metrics, versions) |
+| **Final split (D07):** train 2020–2022 · valid Jan–May 2023 (14 798 rows, 119 fires) · test 1 Jun 2023 → 30 Dec 2024 (56 742 rows, 933 fires) | `/nar/outputs/predictions/predictions_final.parquet` (every test cell-day, all scores) |
+| Dev split (first run, D28): train 2021 · valid Jan–May 2022 · test Jun–Dec 2022 | `lightgbm_dev.*`, `predictions_dev.parquet` |
 | | `/nar/outputs/fire_events/fire_events.csv`: 3 460 fire cell-days → **1 375 events** (2020–2024) |
 | | `data/outputs/s05_results.csv`, `s05_importance.csv`, `s05_new_ignitions.csv`, `presentation/fig_s05_*.png` |
 
 ## 5. Evidence (Done when)
-Test, Jun–Dec 2022 (754 fires, base rate 3.6 %):
+**Final test, 1 June 2023 → 30 December 2024** (933 fires, base rate 1.6 %, never seen in training or model choice):
+
+| Model | PR-AUC | Recall@top 10 % | Brier | ROC-AUC |
+|---|---|---|---|---|
+| Logistic regression | 0.143 | 41.4 % | 0.0151 | 0.813 |
+| Random Forest | 0.141 | 42.6 % | 0.0152 | 0.819 |
+| **LightGBM** (chosen on validation: PR-AUC 0.030 vs 0.025 and 0.019) | **0.139** | **41.8 %** | 0.0151 | 0.828 |
+| B1 climatology | 0.083 | 35.3 % | 0.0165 | 0.776 |
+| B2 hot-dry-windy index | 0.021 | 8.0 % | – | 0.590 |
+
+New ignitions only (558 of the 933 fires): recall@10 % **34.2 %** (LightGBM) vs 28.1 % climatology and 9.9 % HDW; PR-AUC 0.058 vs 0.034.
+The three models are within one point of each other: the gain over the baselines comes from the features, not the algorithm.
+
+Development run (dev split), kept for comparison. Test, Jun–Dec 2022 (754 fires, base rate 3.6 %):
 
 | Model | PR-AUC | Recall@top 10 % | Brier | ROC-AUC |
 |---|---|---|---|---|
@@ -45,23 +59,23 @@ New ignitions only (325 of the 754 fires): recall@10 % **35.7 %** (LightGBM and 
 
 | Criterion | Result | Proof |
 |---|---|---|
-| LightGBM beats both baselines on PR-AUC and recall@10 % (test) | ✅ PASS (dev split) | `train.py` output, table above |
-| Model saved with metadata | ✅ | `/nar/models/lightgbm_dev.{txt,json}` |
-| Predictions for every test cell-day | ✅ | 20 874 rows in `predictions_dev.parquet` |
+| LightGBM beats both baselines on PR-AUC and recall@10 % (test) | ✅ PASS on the final split (and on the dev split) | `train.py --split final` output, table above |
+| Model saved with metadata | ✅ | `/nar/models/lightgbm_final.{txt,json}` |
+| Predictions for every test cell-day | ✅ | 56 742 rows in `predictions_final.parquet` |
 | Fire events built | ✅ | every fire cell-day in exactly one event (assert) |
 
 ## 6. Problems & fixes
 | Problem | Cause | Fix |
 |---|---|---|
-| 2023–2024 weather not downloaded yet | API rate limits (S01) | Dev split shifted one year back (D28); final run is one command |
+| 2023–2024 weather not downloaded yet (first run) | API rate limits (S01) | Dev split shifted one year back (D28); final run was one command once the download finished |
 | The top features are `fire_7d`, `nb_fire_7d` | Fires last several days: persistence is a strong, legitimate signal (known on D) | Added the **new-ignitions** metric: the model still beats the baselines there (D32) |
-| Validation (Jan–May) has only 71 fires (base rate 0.5 %) | Winter/spring is outside the fire season | Kept per D07 for now; **open question for the final run**: tune on the 2022 fire season, then refit on 2020–2022 |
-| LightGBM slightly behind logistic regression on test | One training year (704 positives) is little data for boosting | Model choice stays on validation (D31); recheck with 3 training years |
+| Validation (Jan–May) has only 71 fires (base rate 0.5 %) | Winter/spring is outside the fire season | Kept per D07 in the final run too (119 validation fires): changing the split after the dev results would have been a choice made on test-like data (D52) |
+| LightGBM slightly behind logistic regression on test | One training year (704 positives) is little data for boosting | Model choice stays on validation (D31). With 3 training years the three models tie (PR-AUC 0.139–0.143): reported as is |
 | One "event" of 48 days and 46 cells | 1-day gap allowed chaining through a whole season | Consecutive days only (D29): largest event = 14 days |
 | HDW index below random on test | Hot-dry-windy days are frequent in the dry south, where there is little to burn | Kept as a baseline: it shows weather alone is not enough |
 
 ## 7. Decisions taken
-D28 dev split · D29 event linking · D30 baseline 2 · D31 model chosen on validation · D32 new-ignitions metric. See [`DECISIONS.md`](../DECISIONS.md).
+D28 dev split · D52 final split unchanged · D29 event linking · D30 baseline 2 · D31 model chosen on validation · D32 new-ignitions metric. See [`DECISIONS.md`](../DECISIONS.md).
 
 ## 8. How to re-run
 ```powershell
@@ -70,7 +84,7 @@ python -X utf8 train.py --split dev
 python -X utf8 fire_events.py
 python -X utf8 s05_figures.py --split dev
 ```
-Final run (after S01–S04 are rerun on 2020–2024 with `--train-years 2020,2021,2022`): replace `dev` by `final`.
+The final run uses `--split final` (the default) after S01–S04 were rerun on 2020–2024 with `--train-years 2020,2021,2022`.
 
 ## 9. Teach-back (in your own words)
 - **What it does:**
@@ -79,4 +93,4 @@ Final run (after S01–S04 are rerun on 2020–2024 with `--train-years 2020,202
 
 ## 10. Slide material
 - **One figure:** `presentation/fig_s05_recall_k.png` (fires caught vs % of cells watched).
-- **One sentence for the jury:** "If every day the civil protection watches only the 10 % riskiest cells our model points to, it covers 43 % of tomorrow's fires, against 32 % with the historical fire map, and it also anticipates fires that have not started yet."
+- **One sentence for the jury:** "If every day the civil protection watches only the 10 % riskiest cells our model points to, it covers 42 % of tomorrow's fires, against 35 % with the historical fire map, and it also anticipates fires that have not started yet."
