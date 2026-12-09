@@ -18,7 +18,7 @@ Update this table at the end of every step.
 | S02 | HDFS data lake | 1 | H2.5–H3.5 | 🟦 In progress (mechanism verified; remaining weather years load after download) | `steps/S02-hdfs.md` |
 | S03 | MapReduce jobs | 1 | H3.5–H6 | 🟦 In progress (4 jobs verified on 2021; full re-run after download) | `steps/S03-mapreduce.md` |
 | S04 | Spark features & labels | 1 | H6–H8 | 🟦 In progress (verified on 2021; full run after download) | `steps/S04-spark.md` |
-| S05 | Machine learning | 1 | H8–H10 | ⬜ To do | `steps/S05-ml.md` |
+| S05 | Machine learning | 1 | H8–H10 | 🟦 In progress (built on dev split; final run after download) | `steps/S05-ml.md` |
 | S06 | MongoDB serving store | 2 | H0–H0.5 | ⬜ To do | `steps/S06-mongodb.md` |
 | S07 | Multi-agent system | 2 | H0.5–H3.5 | ⬜ To do | `steps/S07-agents.md` |
 | S08 | Backtest (summer 2023) | 2 | H3.5–H4.5 | ⬜ To do | `steps/S08-backtest.md` |
