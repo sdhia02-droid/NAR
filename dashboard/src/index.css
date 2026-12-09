@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "@fontsource-variable/public-sans";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@theme {
+  --font-sans: "Public Sans Variable", system-ui, sans-serif;
+  --color-ground: #e9eef2;
+  --color-paper: #ffffff;
+  --color-rule: #cbd3db;
+  --color-ink: #1d2630;
+  --color-ink-2: #4a5866;
+  --color-ink-3: #66737f;
+  --color-low: #9bc48a;
+  --color-elevated: #f2c14e;
+  --color-high: #d7301f;
+  --color-fire: #b10026;
+  --color-patrol: #1f3a5f;
+  --color-ok: #2e7d4f;
+}
+
+/* Sized for a projected 1920 x 1080 screen, still readable on a 1440 laptop. */
+html {
+  font-size: clamp(14px, 0.6vw + 6px, 18px);
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: #f2c14e;
+  color: var(--color-ink);
+}
+:focus-visible {
+  outline: 2px solid var(--color-patrol);
+  outline-offset: 2px;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-rule) transparent;
+}
+
+/* Day slider: a real range input drawn over the daily fire bars. */
+.day-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  margin: 0;
+  cursor: pointer;
+}
+.day-range::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+.day-range::-moz-range-track {
+  height: 100%;
+  background: transparent;
+}
+.day-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 3px;
+  height: 3.25rem;
+  background: var(--color-ink);
+  border: 0;
+  border-radius: 2px;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.9);
+}
+.day-range::-moz-range-thumb {
+  width: 3px;
+  height: 3.25rem;
+  background: var(--color-ink);
+  border: 0;
+  border-radius: 2px;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.9);
+}
+.day-range:focus-visible {
+  outline: none;
+}
+.day-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--color-patrol);
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

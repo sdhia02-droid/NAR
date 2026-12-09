@@ -3,6 +3,7 @@
   GET  /health                        store status, active model, available dates
   GET  /risk?date=YYYY-MM-DD          risk map of a target day (GeoJSON: cell squares + risk, rank, class)
   GET  /risk/dates                    first and last day with a forecast
+  GET  /season?start=&end=            per day: observed fire cell-days and how many the model ranked high
   GET  /cells/{cell_id}/history       risk of one cell over a period (+ observed fires)
   GET  /fires?date=&lat=&lon=&km=     burning cells of a day (GeoJSON points), optionally near a point; active events
   GET  /decisions?date=&strategy=     patrol plan of a day: unit positions (GeoJSON) + per-region decisions
@@ -100,8 +101,25 @@ def risk_map(date: Optional[Date] = Query(None, description="target day (default
         feats.append({"type": "Feature", "id": r["cell_id"], "geometry": c["geometry"], "properties": {
             "cell_id": r["cell_id"], "governorate": r["governorate"], "risk": r["risk"], "rank": r["rank"],
             "risk_class": r["risk_class"], "observed_fire": r["observed_fire"],
-            "climatology": r["scores"].get("B1_climatology"), "lat": c["lat"], "lon": c["lon"]}})
+            "climatology": r["scores"].get("B1_climatology"), "lat": c["lat"], "lon": c["lon"],
+            "drivers": r.get("drivers", {})}})
     return {"type": "FeatureCollection", "date": d.isoformat(), "n": len(feats), "features": feats}
+
+
+@app.get("/season")
+def season(start: Date, end: Date):
+    """One row per day for the time bar: fire cell-days observed, and how many were in cells the model
+    ranked high (top 10 %) the day before."""
+    if (end - start).days > 400:
+        raise HTTPException(422, "period longer than 400 days")
+    rows = db.risk_daily.aggregate([
+        {"$match": {"target_date": {"$gte": utc(start), "$lte": utc(end)}}},
+        {"$group": {"_id": "$target_date", "cells": {"$sum": 1}, "fires": {"$sum": "$observed_fire"},
+                    "fires_in_high": {"$sum": {"$cond": [{"$and": [{"$eq": ["$risk_class", "high"]},
+                                                                   {"$eq": ["$observed_fire", 1]}]}, 1, 0]}}}},
+        {"$sort": {"_id": 1}}])
+    days = [{"date": day(r["_id"]), "fires": r["fires"], "fires_in_high": r["fires_in_high"]} for r in rows]
+    return {"start": start.isoformat(), "end": end.isoformat(), "days": days}
 
 
 @app.get("/cells/{cell_id}/history")

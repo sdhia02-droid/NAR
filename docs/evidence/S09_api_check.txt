@@ -1,15 +1,16 @@
 endpoint                                                        median     p95     max  check
-/health                                                         11.2 ms  19.1 ms  21.3 ms  OK  Mongo up, 98 cells
-/risk?date=2022-08-12                                           10.0 ms  11.0 ms  23.6 ms  OK  98 cells, sorted by risk
-/risk/dates                                                      9.2 ms  10.1 ms  10.2 ms  OK  day inside the range
-/cells/c_3675_0925/history?start=2022-08-01&end=2022-08-12       4.3 ms   5.0 ms   5.4 ms  OK  12 days
-/fires?date=2022-08-12                                           7.4 ms   8.7 ms   9.2 ms  OK  3 fire cell-days (as in Mongo)
-/fires?date=2022-08-12&days_before=3&lat=36.725&lon=9.182&km=2   8.7 ms  10.1 ms  10.6 ms  OK  = haversine scan (1)
-/decisions?date=2022-08-12                                       6.8 ms   8.5 ms   8.9 ms  OK  13 units, 4 regions
-/decisions?date=2022-08-12&strategy=FIXED                        4.6 ms   6.0 ms   6.4 ms  OK  all at base
-/resources                                                       4.7 ms   5.3 ms   5.5 ms  OK  13 units
-/messages?date=2022-08-12                                        6.2 ms   7.3 ms   7.9 ms  OK  19 messages (as in Mongo)
-/backtest                                                        6.3 ms   7.3 ms   7.5 ms  OK  results table
+/health                                                          9.6 ms  12.0 ms  13.2 ms  OK  Mongo up, 98 cells
+/risk?date=2022-08-12                                           12.7 ms 119.8 ms 249.3 ms  OK  98 cells, sorted by risk
+/risk/dates                                                      9.1 ms  11.0 ms  11.0 ms  OK  day inside the range
+/season?start=2022-06-02&end=2022-09-30                         32.6 ms  37.6 ms  43.5 ms  OK  121 days, fires = Mongo
+/cells/c_3675_0925/history?start=2022-08-01&end=2022-08-12       4.7 ms   5.3 ms   5.4 ms  OK  12 days
+/fires?date=2022-08-12                                           7.6 ms   9.0 ms   9.5 ms  OK  3 fire cell-days (as in Mongo)
+/fires?date=2022-08-12&days_before=3&lat=36.725&lon=9.182&km=2   9.0 ms  10.5 ms  10.8 ms  OK  = haversine scan (1)
+/decisions?date=2022-08-12                                       7.0 ms   8.2 ms  11.6 ms  OK  13 units, 4 regions
+/decisions?date=2022-08-12&strategy=FIXED                        5.8 ms   7.3 ms   7.7 ms  OK  all at base
+/resources                                                       4.4 ms   5.3 ms   5.8 ms  OK  13 units
+/messages?date=2022-08-12                                        6.1 ms   7.6 ms   7.8 ms  OK  19 messages (as in Mongo)
+/backtest                                                        6.6 ms   7.4 ms   8.2 ms  OK  results table
 /risk?date=1999-01-01                                           status 404 (expected 404) OK
 /decisions?date=2022-08-12&strategy=XYZ                         status 422 (expected 422) OK
 /fires?date=2022-08-12&lat=36.7                                 status 422 (expected 422) OK

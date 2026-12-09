@@ -36,6 +36,8 @@ def main():
     n_units = db.resources.count_documents({})
     n_msgs = db.agent_messages.count_documents({"run": "NAR", "sim_date": to_date(d)})
     n_fires_day = db.fire_days.count_documents({"date": to_date(d)})
+    season_fires = db.risk_daily.count_documents({"target_date": {"$gte": to_date("2022-06-02"),
+                                                                  "$lte": to_date("2022-09-30")}, "observed_fire": 1})
     lo = to_date(d) - timedelta(days=3)
     near_expected = {(f["cell_id"], f["date"].date().isoformat())
                      for f in db.fire_days.find({"date": {"$gte": lo, "$lte": to_date(d)}})
@@ -44,10 +46,12 @@ def main():
 
     checks = [  # (path, check on the JSON, what it checks)
         ("/health", lambda j: j["mongo"] and j["cells"] == 98, "Mongo up, 98 cells"),
-        ("/risk?date=" + d, lambda j: j["n"] == 98 and all(
+        ("/risk?date=" + d, lambda j: j["n"] == 98 and "days_since_rain" in j["features"][0]["properties"]["drivers"] and all(
             j["features"][k]["properties"]["risk"] >= j["features"][k + 1]["properties"]["risk"] for k in range(97)),
          "98 cells, sorted by risk"),
         ("/risk/dates", lambda j: j["first"] <= d <= j["last"], "day inside the range"),
+        ("/season?start=2022-06-02&end=2022-09-30", lambda j: len(j["days"]) == 121 and sum(x["fires"] for x in j["days"])
+         == season_fires and all(x["fires_in_high"] <= x["fires"] for x in j["days"]), "121 days, fires = Mongo"),
         ("/cells/c_3675_0925/history?start=2022-08-01&end=" + d, lambda j: len(j["history"]) == 12, "12 days"),
         ("/fires?date=" + d, lambda j: j["n"] == n_fires_day, "%d fire cell-days (as in Mongo)" % n_fires_day),
         ("/fires?date=%s&days_before=3&lat=36.725&lon=9.182&km=20" % d,

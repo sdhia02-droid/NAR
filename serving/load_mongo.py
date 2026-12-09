@@ -29,6 +29,7 @@ from config import load_env  # noqa: E402
 DATA = os.path.join(ROOT, "data")
 HALF = 0.125  # half a cell, degrees
 HIGH, ELEVATED = 0.10, 0.30  # share of cells per day: top 10 % = high, next 20 % = elevated
+DRIVERS = ["days_since_rain", "vpd_max", "wind_max", "t_max", "t_max_anom", "rh_min", "fire_7d", "nb_fire_3d"]
 
 
 def utc(d):
@@ -108,11 +109,18 @@ def main():
     p.loc[p["rank"] <= (ELEVATED * n_day).round(), "risk_class"] = "elevated"
     p.loc[p["rank"] <= (HIGH * n_day).round(), "risk_class"] = "high"
     score_cols = [c for c in p.columns if c.startswith("score_")]
+    # drivers shown by the dashboard (S10): weather and fire features of day J, i.e. what the model saw
+    feats = pd.read_parquet(os.path.join(DATA, "features", "daily"), columns=["cell_id", "date"] + DRIVERS)
+    feats["date"] = pd.to_datetime(feats["date"])
+    p["date"] = pd.to_datetime(p["date"])
+    p = p.merge(feats, on=["cell_id", "date"], how="left", validate="one_to_one")
+    assert p[DRIVERS[0]].notna().all(), "features missing for some predictions"
     risk = [{"_id": "%s|%s" % (r.cell_id, pd.Timestamp(r.target_date).date()),
              "cell_id": r.cell_id, "date": utc(r.date), "target_date": utc(r.target_date),
              "risk": round(float(r.risk), 6), "rank": int(r.rank), "risk_class": r.risk_class,
              "observed_fire": int(r.label), "governorate": r.governorate, "location": point(r.lon, r.lat),
-             "scores": {c[6:]: round(float(getattr(r, c)), 6) for c in score_cols}}
+             "scores": {c[6:]: round(float(getattr(r, c)), 6) for c in score_cols},
+             "drivers": {d: (None if pd.isna(getattr(r, d)) else round(float(getattr(r, d)), 2)) for d in DRIVERS}}
             for r in p.itertuples()]
     n_risk = rebuild(db, "risk_daily", risk, [
         IndexModel([("target_date", ASCENDING), ("risk", DESCENDING)]),
