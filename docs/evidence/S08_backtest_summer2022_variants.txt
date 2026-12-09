@@ -1,0 +1,31 @@
+running the agents for CLIMATOLOGY (121 days)...
+   all agents stopped in 11.7s, exit codes: all 0
+running the agents for NAR (121 days)...
+   all agents stopped in 12.9s, exit codes: all 0
+running the agents for PREVENT1 (121 days)...
+   all agents stopped in 13.2s, exit codes: all 0
+running the agents for PREVENT3 (121 days)...
+   all agents stopped in 11.4s, exit codes: all 0
+cross-check on 200 fires: max |geoNear - haversine| = 0.063 km
+
+Backtest 2022-06-02 -> 2022-09-30 (121 days), fires in Jendouba, Béja, Bizerte, El Kef: 314 fire cell-days, of which 99 new ignitions
+
+        fires    strategy   n  covered_20km_pct  ci95_low  ci95_high  mean_km  median_km  units_moved_per_day           vs_FIXED     vs_CLIMATOLOGY
+          all       FIXED 314              43.9      39.0       48.9     22.0       24.2                  0.0                NaN                NaN
+          all CLIMATOLOGY 314              57.6      52.6       62.2     13.8        9.8                  4.8  +13.7 [7.9, 19.6]                NaN
+          all         NAR 314              64.6      60.1       69.3     11.1        0.0                  6.4 +20.7 [15.0, 26.3]   +7.0 [1.5, 12.7]
+          all    PREVENT1 314              53.5      48.5       58.7     14.0       14.9                  6.3   +9.6 [3.9, 15.2]  -4.1 [-10.5, 2.5]
+          all    PREVENT3 314              49.7      44.4       54.8     15.2       20.5                  6.0   +5.7 [0.3, 11.2] -8.0 [-13.9, -1.7]
+new_ignitions       FIXED  99              51.5      42.2       60.2     20.9       19.7                  0.0                NaN                NaN
+new_ignitions CLIMATOLOGY  99              48.5      39.6       57.6     17.7       20.5                  4.8  -3.0 [-12.7, 7.3]                NaN
+new_ignitions         NAR  99              40.4      30.5       50.0     18.6       22.2                  6.4 -11.1 [-22.6, 1.0]  -8.1 [-18.7, 2.9]
+new_ignitions    PREVENT1  99              45.5      35.6       54.9     17.6       22.1                  6.3  -6.1 [-18.4, 6.4]  -3.0 [-14.1, 8.6]
+new_ignitions    PREVENT3  99              56.6      46.4       66.4     13.6       11.3                  6.0  +5.1 [-7.2, 17.5]  +8.1 [-4.2, 20.2]
+
+% of fires covered within 20 km, by month:
+strategy  FIXED  CLIMATOLOGY   NAR  PREVENT1  PREVENT3
+month                                                 
+2022-06    30.4         30.4  52.2      43.5      43.5
+2022-07    49.1         47.2  64.2      54.7      54.7
+2022-08    51.4         58.6  64.9      58.6      55.9
+2022-09    37.8         66.1  66.9      50.4      43.3

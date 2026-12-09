@@ -30,12 +30,13 @@ def main():
     _, db = connect()
     if len(sys.argv) < 2:
         print("Contract-Nets with at least one unit lent:")
-        for m in db.agent_messages.find({"performative": "accept"}).sort("ts", 1):
+        for m in db.agent_messages.find({"performative": "accept", "run": "NAR"}).sort("ts", 1):
             print("  %s  %s -> %s  %d unit(s)" % (m["conversation_id"], m["sender"], m["receiver"],
                                                  len(m["content"]["units"])))
         return
     conv = sys.argv[1]
-    msgs = list(db.agent_messages.find({"conversation_id": conv}).sort("ts", 1))
+    run = sys.argv[2] if len(sys.argv) > 2 else "NAR"
+    msgs = list(db.agent_messages.find({"conversation_id": conv, "run": run}).sort("ts", 1))
     if not msgs:
         sys.exit("no message in conversation " + conv)
     t0 = msgs[0]["ts"]
@@ -44,7 +45,7 @@ def main():
         print("%2d  +%5.0f ms  %-17s -> %-17s %-8s %s" % (k, (m["ts"] - t0).total_seconds() * 1000, m["sender"],
                                                           m["receiver"], m["performative"].upper(), short(m["content"])))
     if conv.startswith("cn-"):
-        d = db.decisions.find_one({"contract_net": conv})
+        d = db.decisions.find_one({"contract_net": conv, "strategy": run})
         print("\nstored decision (decisions collection): region %s, %d assignments, uncovered %s"
               % (d["region"], len(d["assignments"]), d["uncovered"] or "none"))
         for a in d["assignments"]:

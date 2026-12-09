@@ -22,13 +22,16 @@ def main():
     ap.add_argument("--days", type=int, default=10)
     ap.add_argument("--reset", action="store_true")
     ap.add_argument("--timeout", type=int, default=600)
+    ap.add_argument("--run", default="NAR", choices=["NAR", "CLIMATOLOGY", "PREVENT1", "PREVENT3", "TEST"],
+                    help="NAR = model forecasts; CLIMATOLOGY = same agents fed with the J4 climatology; "
+                         "PREVENTk = model, cells burning in the last k days left to fire-fighters (S08)")
     a = ap.parse_args()
     r, db = connect()
     if a.reset:
         for name in AGENTS:
             r.delete(inbox(name))
-        db.agent_messages.delete_many({})
-        db.decisions.delete_many({"strategy": "NAR"})
+        db.agent_messages.delete_many({"run": a.run} if a.run != "NAR" else {"run": {"$in": ["NAR", None]}})
+        db.decisions.delete_many({"strategy": a.run})
     for name in AGENTS:
         r.delete("nar:ready:" + name)
 
@@ -40,7 +43,8 @@ def main():
     def start(name, *extra):
         log = open(os.path.join(logdir, name.replace(":", "_") + ".log"), "w", encoding="utf-8")
         procs[name] = (subprocess.Popen([sys.executable, "-X", "utf8", os.path.join(HERE, "run.py"), name, *extra],
-                                        stdout=log, stderr=subprocess.STDOUT, cwd=HERE), log)
+                                        stdout=log, stderr=subprocess.STDOUT, cwd=HERE,
+                                        env=dict(os.environ, NAR_RUN=a.run)), log)
 
     workers = [n for n in AGENTS if n != "clock"]
     for name in workers:
@@ -68,7 +72,7 @@ def main():
                                                            "all 0" if not any(codes.values()) else codes))
     with open(os.path.join(logdir, "verifier.log"), encoding="utf-8") as f:
         print("".join(line for line in f if "|" in line))
-    print("messages stored in MongoDB:", db.agent_messages.count_documents({}))
+    print("messages stored in MongoDB for run %s:" % a.run, db.agent_messages.count_documents({"run": a.run}))
     sys.exit(1 if any(codes.values()) else 0)
 
 

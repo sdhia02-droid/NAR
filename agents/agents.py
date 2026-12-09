@@ -126,25 +126,44 @@ class Forecaster(Agent):
         if c.get("type") not in ("data_ok", "data_issue"):
             return
         day = c["target_date"]
-        if c["type"] == "data_ok":
+        if c["type"] == "data_ok" and self.bus.run != "CLIMATOLOGY":
             source = "model"
             rows = [{"cell_id": d["cell_id"], "risk": d["risk"], "risk_class": d["risk_class"]}
                     for d in self.bus.db.risk_daily.find({"target_date": to_date(day)})]
         else:  # degraded mode: the cell's historical fire rate for that month (baseline 1)
-            source = "climatology_fallback"
+            source = "climatology" if self.bus.run == "CLIMATOLOGY" else "climatology_fallback"
             m = self.clim[self.clim.month == pd.Timestamp(day).month].copy()
             m["rank"] = m.p_fire.rank(ascending=False, method="first")
             n = len(m)
             m["risk_class"] = ["high" if k <= round(0.1 * n) else "elevated" if k <= round(0.3 * n) else "low"
                                for k in m["rank"]]
             rows = [{"cell_id": r.cell_id, "risk": float(r.p_fire), "risk_class": r.risk_class} for r in m.itertuples()]
-            self.log("%s: data issue, using the climatology fallback" % day)
+            if source == "climatology_fallback":
+                self.log("%s: data issue, using the climatology fallback" % day)
+        if self.bus.run.startswith("PREVENT"):
+            rows = self.prevention(rows, day, int(self.bus.run[len("PREVENT"):]))
+            source += "+prevention"
         for region in REGIONS:
             mine = [dict(r, lat=self.cells[r["cell_id"]]["lat"], lon=self.cells[r["cell_id"]]["lon"])
                     for r in rows if self.cells[r["cell_id"]]["governorate"] == region]
             self.bus.send("region:" + region, "inform", {"type": "risk", "target_date": day, "source": source,
                                                          "cells": mine}, sim_date=day,
                           conversation_id=msg["conversation_id"])
+
+
+    def prevention(self, rows, day, k):
+        """Prevention rule (S08): cells that burned in the k days before the target day are left to the
+        fire-fighters; the 'high' class (10 % of all cells) goes to the riskiest cells NOT burning."""
+        t = to_date(day)
+        burning = {f["cell_id"] for f in self.bus.db.fire_days.find(
+            {"date": {"$gte": t - timedelta(days=k), "$lt": t}}, {"cell_id": 1})}  # known on the evening of T-1
+        n_total = len(rows)
+        keep = sorted([r for r in rows if r["cell_id"] not in burning], key=lambda r: -r["risk"])
+        out = []
+        for rank, r in enumerate(keep, 1):
+            cls = "high" if rank <= round(0.1 * n_total) else "elevated" if rank <= round(0.3 * n_total) else "low"
+            out.append(dict(r, risk_class=cls))
+        return out
 
 
 # -------------------------------------------------------------------------------------- Region
@@ -323,10 +342,10 @@ class Region(Agent):
         borrowed = [{"unit_id": o["unit_id"], "cell_id": o["cell_id"], "km": o["km"],
                      "owner": s.split(":", 1)[1]} for s, lst in (self.cn or {}).get("accepted", {}).items() for o in lst]
         uncovered = [c["cell_id"] for c in (self.cn or {}).get("uncovered", [])]
-        plan = {"date": to_date(self.day), "region": self.region, "strategy": "NAR", "source": self.source,
+        plan = {"date": to_date(self.day), "region": self.region, "strategy": self.bus.run, "source": self.source,
                 "demand": [c["cell_id"] for c in self.demand], "assignments": own + borrowed,
                 "uncovered": uncovered, "contract_net": (self.cn or {}).get("id")}
-        self.bus.db.decisions.replace_one({"date": plan["date"], "region": self.region, "strategy": "NAR"}, plan,
+        self.bus.db.decisions.replace_one({"date": plan["date"], "region": self.region, "strategy": self.bus.run}, plan,
                                           upsert=True)
         self.bus.send("verifier", "inform", {"type": "plan", "region": self.region, "target_date": self.day,
                                              "assignments": own + borrowed, "demand": plan["demand"],

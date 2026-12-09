@@ -29,6 +29,7 @@ from config import load_env  # noqa: E402
 DATA = os.path.join(ROOT, "data")
 PERFORMATIVES = {"inform", "request", "cfp", "propose", "accept", "reject", "failure"}
 GROUP = "agents"
+ALL_STREAM = "nar:all"  # every message, read by the API WebSocket (S09); agents never read it
 REGIONS = ["Jendouba", "Béja", "Bizerte", "El Kef"]
 AGENTS = ["clock", "data_quality", "forecaster", "verifier"] + ["region:" + r for r in REGIONS]
 
@@ -57,6 +58,7 @@ def connect():
 class Bus:
     def __init__(self, name):
         self.name = name
+        self.run = os.environ.get("NAR_RUN", "NAR")  # strategy being simulated (S08 backtest), set by launch.py
         self.r, self.db = connect()
         try:
             self.r.xgroup_create(inbox(name), GROUP, id="0", mkstream=True)
@@ -67,10 +69,12 @@ class Bus:
     def send(self, receiver, performative, content, sim_date=None, conversation_id=None, in_reply_to=None):
         assert performative in PERFORMATIVES, performative
         msg = {"msg_id": uuid.uuid4().hex[:12], "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
-               "sim_date": sim_date, "sender": self.name, "receiver": receiver, "performative": performative,
+               "sim_date": sim_date, "run": self.run, "sender": self.name, "receiver": receiver, "performative": performative,
                "conversation_id": conversation_id or uuid.uuid4().hex[:8], "in_reply_to": in_reply_to,
                "content": content}
-        self.r.xadd(inbox(receiver), {"msg": json.dumps(msg, ensure_ascii=False)}, maxlen=100000, approximate=True)
+        payload = {"msg": json.dumps(msg, ensure_ascii=False)}
+        self.r.xadd(inbox(receiver), payload, maxlen=100000, approximate=True)
+        self.r.xadd(ALL_STREAM, payload, maxlen=10000, approximate=True)  # copy for observers (API /stream)
         doc = dict(msg, _id=msg["msg_id"], ts=datetime.fromisoformat(msg["ts"]), sim_date=to_date(sim_date))
         self.db.agent_messages.insert_one(doc)
         return msg

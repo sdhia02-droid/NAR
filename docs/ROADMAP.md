@@ -21,8 +21,8 @@ Update this table at the end of every step.
 | S05 | Machine learning | 1 | H8–H10 | 🟦 In progress (built on dev split; final run after download) | `steps/S05-ml.md` |
 | S06 | MongoDB serving store | 2 | H0–H0.5 | 🟦 In progress (loaded with dev predictions; reload after final run) | `steps/S06-mongodb.md` |
 | S07 | Multi-agent system | 2 | H0.5–H3.5 | 🟦 Done when met on dev data (rerun on July 2023 after final run) | `steps/S07-agents.md` |
-| S08 | Backtest (summer 2023) | 2 | H3.5–H4.5 | ⬜ To do | `steps/S08-backtest.md` |
-| S09 | API (FastAPI) | 2 | H4.5–H5 | ⬜ To do | `steps/S09-api.md` |
+| S08 | Backtest (summer 2023) | 2 | H3.5–H4.5 | 🟦 Table done on summer 2022 (2023 after final run) | `steps/S08-backtest.md` |
+| S09 | API (FastAPI) | 2 | H4.5–H5 | 🟦 Done on dev data (reload after final run) | `steps/S09-api.md` |
 | S10 | React dashboard | 2 | H5–H7.5 | ⬜ To do | `steps/S10-dashboard.md` |
 | 🔒 | **Feature freeze** | 2 | **H7.5** | | Only fixes after this point |
 | S11 | Integration & hardening | 2 | H7.5–H8.5 | ⬜ To do | `steps/S11-integration.md` |
