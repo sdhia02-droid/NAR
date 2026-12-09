@@ -16,7 +16,7 @@ Update this table at the end of every step.
 | S00 | Kickoff & environment | 1 | H0–H1 | ✅ Done | `steps/S00-setup.md` |
 | S01 | Data acquisition | 1 | H1–H2.5 | 🟦 In progress (FIRMS ✅, weather downloading until ~01:45) | `steps/S01-data.md` |
 | S02 | HDFS data lake | 1 | H2.5–H3.5 | 🟦 In progress (mechanism verified; remaining weather years load after download) | `steps/S02-hdfs.md` |
-| S03 | MapReduce jobs | 1 | H3.5–H6 | ⬜ To do | `steps/S03-mapreduce.md` |
+| S03 | MapReduce jobs | 1 | H3.5–H6 | 🟦 In progress (4 jobs verified on 2021; full re-run after download) | `steps/S03-mapreduce.md` |
 | S04 | Spark features & labels | 1 | H6–H8 | ⬜ To do | `steps/S04-spark.md` |
 | S05 | Machine learning | 1 | H8–H10 | ⬜ To do | `steps/S05-ml.md` |
 | S06 | MongoDB serving store | 2 | H0–H0.5 | ⬜ To do | `steps/S06-mongodb.md` |
@@ -151,6 +151,7 @@ NAR/
   | Job | Key → value | Output |
   |---|---|---|
   | J1 hourly → daily weather | `(cell, date)` → hourly values | max temp, min humidity, max wind, total rain, mean soil moisture |
+  | J3 persistent hot spots (added in S03) | `(spot ~1 km, year)` → date | spots burning ≥ 10 days/year = industrial sources, excluded by J2 |
   | J2 detections → cell-day | `(cell, date)` → `(1, frp)` after filtering confidence/type; grid joined via `-files` | detection count, total and max FRP |
   | J4 climatology | `(cell, month)` → `(fire?, 1)` | historical fire frequency = baseline 1 |
 

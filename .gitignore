@@ -28,3 +28,6 @@ presentation/*.mp4
 Thumbs.db
 .vscode/
 .idea/
+
+# MapReduce job logs (kept locally, summarised in docs/evidence)
+mapreduce/logs/

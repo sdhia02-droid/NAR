@@ -1,0 +1,80 @@
+## yarn application -list -appStates ALL
+NAR J1 hourly->daily weather (j1)	          FINISHED	         SUCCEEDED
+NAR J1 hourly->daily weather (j1_nocombiner)	          FINISHED	         SUCCEEDED
+NAR J2 detections->cell-day	          FINISHED	         SUCCEEDED
+NAR J2 detections->cell-day	          FINISHED	         SUCCEEDED
+NAR J2 detections->cell-day	          FINISHED	         SUCCEEDED
+NAR J2 detections->cell-day	          FINISHED	         SUCCEEDED
+NAR J2 detections->cell-day	          FINISHED	         SUCCEEDED
+NAR J3 persistent hot spots	          FINISHED	         SUCCEEDED
+NAR J4 climatology (train 2021)	          FINISHED	         SUCCEEDED
+NAR J4 climatology (train 2021)	          FINISHED	         SUCCEEDED
+
+## hdfs dfs -du -h /nar/clean /nar/ref
+32.2 K   /nar/clean/climatology
+141.2 K  /nar/clean/fires_daily
+3.7 M    /nar/clean/weather_daily
+3.5 K  /nar/ref/grid
+470    /nar/ref/persistent_sources
+
+## counters j3
+  Map input records=25727
+  Map output records=15673
+  Map output materialized bytes=279485
+  Combine input records=15673
+  Combine output records=9575
+  Reduce shuffle bytes=279485
+  Reduce input records=9575
+  Reduce output records=24
+
+## counters j2
+  Map input records=25727
+  Map output records=11926
+  Map output materialized bytes=194603
+  Combine input records=11926
+  Combine output records=4334
+  Reduce shuffle bytes=194603
+  Reduce input records=4334
+  Reduce output records=3460
+  detections_in=25727
+  dropped_low_confidence=2617
+  dropped_outside_grid=2845
+  dropped_persistent_source=902
+  dropped_type_2=7367
+  dropped_type_3=70
+  kept=11926
+
+## counters j1
+  Map input records=858480
+  Map output records=858480
+  Map output materialized bytes=5415776
+  Combine input records=858480
+  Combine output records=35771
+  Reduce shuffle bytes=5415776
+  Reduce input records=35771
+  Reduce output records=35770
+
+## counters j1_nocombiner
+  Map input records=858480
+  Map output records=858480
+  Map output materialized bytes=81697622
+  Combine input records=0
+  Combine output records=0
+  Reduce shuffle bytes=81697622
+  Reduce input records=858480
+  Reduce output records=35770
+
+## counters j4
+  Map input records=35770
+  Map output records=35770
+  Map output materialized bytes=51756
+  Combine input records=35770
+  Combine output records=2352
+  Reduce shuffle bytes=51756
+  Reduce input records=2352
+  Reduce output records=1176
+
+J1  PASS  rows MR=3038 pandas=3038  keys in only one side=0  max |diff|=0.0005 (t_mean)
+    pandas: 12 persistent spots, 24 spot-years
+J2  PASS  rows MR=3460 pandas=3460  keys in only one side=0  max |diff|=4.5e-13 (frp_sum)
+J4  PASS  rows MR=1176 pandas=1176  keys in only one side=0  max |diff|=4.5e-06 (p_fire)
