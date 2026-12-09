@@ -1,0 +1,15 @@
+{
+  "_comment": "SIMULATED patrol units for the demo. Bases are real towns (approximate centre coordinates); unit numbers are invented, not official civil-protection data.",
+  "regions": ["Jendouba", "Béja", "Bizerte", "El Kef"],
+  "bases": [
+    {"base": "Jendouba",    "region": "Jendouba", "lat": 36.501, "lon": 8.780, "units": 2},
+    {"base": "Aïn Draham",  "region": "Jendouba", "lat": 36.778, "lon": 8.687, "units": 1},
+    {"base": "Tabarka",     "region": "Jendouba", "lat": 36.955, "lon": 8.758, "units": 1},
+    {"base": "Béja",        "region": "Béja",     "lat": 36.725, "lon": 9.182, "units": 2},
+    {"base": "Nefza",       "region": "Béja",     "lat": 36.975, "lon": 9.083, "units": 1},
+    {"base": "Bizerte",     "region": "Bizerte",  "lat": 37.274, "lon": 9.874, "units": 2},
+    {"base": "Sejnane",     "region": "Bizerte",  "lat": 37.057, "lon": 9.237, "units": 1},
+    {"base": "Le Kef",      "region": "El Kef",   "lat": 36.182, "lon": 8.715, "units": 2},
+    {"base": "Sakiet Sidi Youssef", "region": "El Kef", "lat": 36.222, "lon": 8.356, "units": 1}
+  ]
+}
