@@ -5,7 +5,7 @@ Chiffres : découpage final (entraînement 2020–2022, test juin 2023 → déce
 **1. Pourquoi une grille de 0,25° (25 km) et pas plus fine ?**
 C'est la résolution réelle de nos données : la météo ERA5-Land est à environ 9 km, et un détail plus fin que la
 météo serait inventé. 98 cellules suffisent aussi à faire tourner tout le pipeline sur un portable en deux jours.
-La version Maghreb est prévue à 0,1° (diapositive 9).
+La version Maghreb est prévue à 0,1° (diapositive 10).
 
 **2. Comment savez-vous que le modèle ne triche pas en regardant demain ?**
 Test de fuite (S04) : on recalcule toutes les variables après avoir effacé tout ce qui suit le 20 juillet 2023,

@@ -26,7 +26,7 @@ Update this table at the end of every step.
 | S10 | React dashboard | 2 | H5–H7.5 | ✅ Done (replays summer 2023) | `steps/S10-dashboard.md` |
 | 🔒 | **Feature freeze** | 2 | **H7.5** | | Only fixes after this point |
 | S11 | Integration & hardening | 2 | H7.5–H8.5 | ✅ Done (one-command start, 3 cold starts PASS, backup video) | `steps/S11-integration.md` |
-| S12 | Presentation | 2 | H8.5–H10 | 🟦 Material ready (deck, notes, demo script, jury Q&A); rehearsals to do | `steps/S12-presentation.md` |
+| S12 | Presentation | 2 | H8.5–H10 | 🟦 Final deck ready (theme Signal chosen among 3, dashboard captures, 11 slides ending on « Merci » + separate annex deck, 6 min 25 s); rehearsals to do | `steps/S12-presentation.md` |
 
 Status legend: ⬜ To do · 🟦 In progress · ✅ Done · ⚠️ Done with a fallback · ❌ Dropped
 

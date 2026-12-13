@@ -105,7 +105,7 @@ python -X utf8 api\check_api.py --day 2023-07-25
 | `api/` | FastAPI service and its check | S09 |
 | `dashboard/` | React + MapLibre + deck.gl dashboard | S10 |
 | `scripts/` | start, stop, smoke test, backup-video recorder | S11 |
-| `presentation/` | figures, slides (`NAR_presentation.pptx`), demo script, jury Q&A | S12 |
+| `presentation/` | slides (`NAR_presentation.pptx`, 11, ends on « Merci »; `NAR_annexes.pptx` for questions), dashboard captures, figures, demo script, jury Q&A, rejected theme variants | S12 |
 
 Data sources: Open-Meteo historical weather API (ERA5-Land, CC BY 4.0), NASA FIRMS VIIRS (S-NPP, NOAA-20),
 geoBoundaries (ODbL). Details and sizes: [`docs/data_catalogue.md`](docs/data_catalogue.md).
